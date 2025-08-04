@@ -1,0 +1,532 @@
+\babel@toc {english}{}\relax 
+\contentsline {part}{I\hspace {1em}Prelude}{1}{part.1}%
+\contentsline {chapter}{\numberline {1}Introduction}{3}{chapter.1}%
+\contentsline {chapter}{\numberline {2}Preliminaries: Dynamical Systems. and Topology}{17}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Dynamical Systems}{17}{section.2.1}%
+\contentsline {subsection}{\numberline {2.1.1}Flows and trajectories}{17}{subsection.2.1.1}%
+\contentsline {subsection}{\numberline {2.1.2}Attractors}{22}{subsection.2.1.2}%
+\contentsline {section}{\numberline {2.2}Field Theory}{26}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Topology and Manifolds}{26}{section.2.3}%
+\contentsline {paragraph}{Why generalising Euclidean space matters.}{27}{paragraph*.9}%
+\contentsline {paragraph}{Manifolds and AI.}{27}{paragraph*.10}%
+\contentsline {section}{\numberline {2.4}NEW: Categorical models}{33}{section.2.4}%
+\contentsline {paragraph}{Why this works:}{34}{paragraph*.12}%
+\contentsline {paragraph}{Functoriality ensures:}{34}{paragraph*.13}%
+\contentsline {paragraph}{Topos-Theoretic Meaning.}{35}{paragraph*.14}%
+\contentsline {paragraph}{Example.}{35}{paragraph*.15}%
+\contentsline {paragraph}{Use in Type Theory.}{35}{paragraph*.16}%
+\contentsline {paragraph}{Example 1: Simplicial Sets}{35}{paragraph*.17}%
+\contentsline {paragraph}{Example 2: Sets Varying Over Time}{35}{paragraph*.18}%
+\contentsline {paragraph}{Example 3: Contextual Variable Types (Contexts as Categories)}{35}{paragraph*.19}%
+\contentsline {paragraph}{Example 4: Sheaves on a Topological Space}{36}{paragraph*.20}%
+\contentsline {paragraph}{Gluing.}{36}{paragraph*.21}%
+\contentsline {paragraph}{Geometric Interpretation.}{36}{paragraph*.22}%
+\contentsline {paragraph}{Functorial Structure.}{36}{paragraph*.23}%
+\contentsline {paragraph}{Kan Condition.}{38}{paragraph*.24}%
+\contentsline {paragraph}{Interpretation.}{38}{paragraph*.25}%
+\contentsline {paragraph}{Why It Matters.}{38}{paragraph*.26}%
+\contentsline {paragraph}{Simplicial Model.}{38}{paragraph*.27}%
+\contentsline {paragraph}{Higher Identity Types.}{38}{paragraph*.28}%
+\contentsline {paragraph}{Kan Condition Enables This.}{39}{paragraph*.29}%
+\contentsline {section}{\numberline {2.5}From Static HoTT to Dynamic HoTT: A Philosophical and Logical Cartography}{39}{section.2.5}%
+\contentsline {subsection}{\numberline {2.5.1}Static HoTT: A Brief Recap of Core Ideas}{40}{subsection.2.5.1}%
+\contentsline {subsection}{\numberline {2.5.2}Canonical Representation and Notation (HoTT vs. DHoTT Glimpse)}{40}{subsection.2.5.2}%
+\contentsline {part}{II\hspace {1em}The Phenomenology of Meaning: \\ Dynamic Attractor Calculus (DAC)}{41}{part.2}%
+\contentsline {chapter}{\numberline {3}Phenomenology: Dynamic Attractor Calculus}{43}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Latent Semantic Space and Vector Flows}{43}{section.3.1}%
+\contentsline {subsection}{\numberline {3.1.1}Vector embeddings in latent semantic space}{43}{subsection.3.1.1}%
+\contentsline {paragraph}{What is a vector embedding?}{44}{paragraph*.30}%
+\contentsline {subsection}{\numberline {3.1.2}Semantic Fields}{48}{subsection.3.1.2}%
+\contentsline {paragraph}{Smooth Functions as Observables.}{49}{paragraph*.31}%
+\contentsline {paragraph}{Coordinate Representation of Tangent Vectors.}{50}{paragraph*.32}%
+\contentsline {paragraph}{Conceptual Summary.}{50}{paragraph*.33}%
+\contentsline {paragraph}{From Local Probes to Global Flow: The Tangent Bundle.}{51}{paragraph*.34}%
+\contentsline {paragraph}{Semantic Fields as Global Interpretive Drift.}{51}{paragraph*.35}%
+\contentsline {paragraph}{Interpretive Fields as Engines of Inference.}{51}{paragraph*.36}%
+\contentsline {paragraph}{From Tokens to Fields.}{52}{paragraph*.37}%
+\contentsline {section}{\numberline {3.2}Attractors, Types, and Terms}{55}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Fields in LLMs: An Interpretive Example}{58}{section.3.3}%
+\contentsline {paragraph}{Interpretive Frame.}{58}{paragraph*.38}%
+\contentsline {paragraph}{From Layers to Field.}{61}{paragraph*.40}%
+\contentsline {section}{\numberline {3.4}Dynamic Attractor Type Theory}{62}{section.3.4}%
+\contentsline {subsection}{\numberline {3.4.1}Climates and shifting attractors}{63}{subsection.3.4.1}%
+\contentsline {subsection}{\numberline {3.4.2}Temporality and Shifting Fields}{63}{subsection.3.4.2}%
+\contentsline {subsubsection}{Latent Semantic Space}{63}{subsubsection*.41}%
+\contentsline {subsubsection}{Context-Time Semantic Fields}{64}{subsubsection*.42}%
+\contentsline {subsection}{\numberline {3.4.3}Rupture Types — When the Landscape Itself Changes}{64}{subsection.3.4.3}%
+\contentsline {paragraph}{Terminology.}{64}{paragraph*.43}%
+\contentsline {paragraph}{Why Lipschitz?}{65}{paragraph*.44}%
+\contentsline {paragraph}{Why Continuity in \(\mittau \)?}{65}{paragraph*.45}%
+\contentsline {paragraph}{Interpretation in Terms of Signs.}{65}{paragraph*.46}%
+\contentsline {subsubsection}{An Intuition from Dialogue}{65}{subsubsection*.47}%
+\contentsline {subsection}{\numberline {3.4.4}Signs and Meaning in DAC}{66}{subsection.3.4.4}%
+\contentsline {paragraph}{Interpretation is motion.}{67}{paragraph*.49}%
+\contentsline {subsubsection}{Co-Moving Trajectories: Meaning in Motion}{67}{subsubsection*.50}%
+\contentsline {subsubsection}{Instantaneous Types: Meaning as a Moving Target}{67}{subsubsection*.51}%
+\contentsline {subsubsection}{Terms in DAC: Semantic Stability in a Moving World}{68}{subsubsection*.52}%
+\contentsline {subsubsection}{Adiabatic Persistence: Stable Meaning Under Slow Drift}{68}{subsubsection*.53}%
+\contentsline {paragraph}{Drift Magnitude.}{68}{paragraph*.54}%
+\contentsline {paragraph}{LLM Interpretation.}{69}{paragraph*.55}%
+\contentsline {subsection}{\numberline {3.4.5}Example: Dialogue drift and attractor rupture in a chatbot}{69}{subsection.3.4.5}%
+\contentsline {subsubsection}{The Moving Universe of Types}{72}{subsubsection*.56}%
+\contentsline {section}{\numberline {3.5}Rupture Types}{73}{section.3.5}%
+\contentsline {subsection}{\numberline {3.5.1}Ruptured Pair Types: Reclassification in Flight}{73}{subsection.3.5.1}%
+\contentsline {paragraph}{Interpretation.}{73}{paragraph*.57}%
+\contentsline {paragraph}{Trajectory vs. Type.}{74}{paragraph*.58}%
+\contentsline {subsection}{\numberline {3.5.2}Rupture Types as Dependent Types}{74}{subsection.3.5.2}%
+\contentsline {paragraph}{Why this is a dependent type.}{75}{paragraph*.59}%
+\contentsline {paragraph}{Semantic meaning.}{75}{paragraph*.60}%
+\contentsline {paragraph}{Heuristic.}{75}{paragraph*.61}%
+\contentsline {subsection}{\numberline {3.5.3}Dependent Types as Semantic Fault Lines}{75}{subsection.3.5.3}%
+\contentsline {paragraph}{From passive to generative dependence.}{75}{paragraph*.62}%
+\contentsline {paragraph}{Performative semantics.}{76}{paragraph*.63}%
+\contentsline {paragraph}{Semantic fault lines.}{76}{paragraph*.64}%
+\contentsline {paragraph}{Why this matters.}{77}{paragraph*.66}%
+\contentsline {paragraph}{Example: Parameter shift vs rupture.}{77}{paragraph*.67}%
+\contentsline {paragraph}{Slogan.}{77}{paragraph*.68}%
+\contentsline {paragraph}{Recap.}{77}{paragraph*.69}%
+\contentsline {subsection}{\numberline {3.5.4}Example: Commodity $\leadsto $ Alienation}{77}{subsection.3.5.4}%
+\contentsline {paragraph}{1. Classical embedding.}{78}{paragraph*.70}%
+\contentsline {paragraph}{2. Curvature collapse.}{78}{paragraph*.71}%
+\contentsline {paragraph}{3. Climate update and rupture typing.}{78}{paragraph*.72}%
+\contentsline {paragraph}{4. Retyping the term.}{78}{paragraph*.73}%
+\contentsline {paragraph}{Why this matters.}{79}{paragraph*.74}%
+\contentsline {paragraph}{Philosophical aside.}{79}{paragraph*.75}%
+\contentsline {subsection}{\numberline {3.5.5}Key Theoretic Properties of Rupture Types in DAC}{79}{subsection.3.5.5}%
+\contentsline {paragraph}{What we have now.}{80}{paragraph*.76}%
+\contentsline {paragraph}{What we seek.}{80}{paragraph*.77}%
+\contentsline {subsection}{\numberline {3.5.6}Naming After Rupture}{80}{subsection.3.5.6}%
+\contentsline {paragraph}{Metaphor as successful rupture naming.}{80}{paragraph*.78}%
+\contentsline {paragraph}{Hallucination as failed rupture naming.}{80}{paragraph*.79}%
+\contentsline {paragraph}{Recursive names are healed ruptures.}{80}{paragraph*.80}%
+\contentsline {section}{\numberline {3.6}Being and Time}{81}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Two Temporalities of Being}{81}{subsection.3.6.1}%
+\contentsline {subsection}{\numberline {3.6.2}From Hegel to Recursive Coherence}{81}{subsection.3.6.2}%
+\contentsline {subsection}{\numberline {3.6.3}Peirce, Process, and the Pragmatics of Flow}{82}{subsection.3.6.3}%
+\contentsline {subsection}{\numberline {3.6.4}Sufi Inflections}{82}{subsection.3.6.4}%
+\contentsline {subsection}{\numberline {3.6.5}The Ontological Turn of Intelligence}{82}{subsection.3.6.5}%
+\contentsline {subsection}{\numberline {3.6.6}A Logic of Becoming}{82}{subsection.3.6.6}%
+\contentsline {chapter}{\numberline {4}Sense as Drift: A Philosophy of Meaning in DAC}{85}{chapter.4}%
+\contentsline {section}{\numberline {4.1}From Pointing to Staying}{85}{section.4.1}%
+\contentsline {subsection}{\numberline {4.1.1}A Century of Pointing}{86}{subsection.4.1.1}%
+\contentsline {subsection}{\numberline {4.1.2}The Philosophical Trajectory: From Pointing to Relationality}{88}{subsection.4.1.2}%
+\contentsline {subsection}{\numberline {4.1.3}The Attractive Turn}{88}{subsection.4.1.3}%
+\contentsline {section}{\numberline {4.2}The Topology of Coherence}{89}{section.4.2}%
+\contentsline {subsection}{\numberline {4.2.1}The Trajectory: From Proposition to Process}{89}{subsection.4.2.1}%
+\contentsline {paragraph}{Example from Lived Experience:}{90}{paragraph*.81}%
+\contentsline {paragraph}{Example from a Large Language Model:}{90}{paragraph*.82}%
+\contentsline {paragraph}{Legal example.}{90}{paragraph*.83}%
+\contentsline {subsection}{\numberline {4.2.2}The Attractor: From Concept to Coherence}{91}{subsection.4.2.2}%
+\contentsline {paragraph}{Example from Lived Experience:}{91}{paragraph*.84}%
+\contentsline {paragraph}{Example from an LLM and Model Adequacy:}{91}{paragraph*.85}%
+\contentsline {subsection}{\numberline {4.2.3}Situated Sense: Coherence on the Brink of Collapse}{92}{subsection.4.2.3}%
+\contentsline {section}{\numberline {4.3}Adabiatic Recursive Realization: the Life and Death of Identity}{93}{section.4.3}%
+\contentsline {subsection}{\numberline {4.3.1}Intensional Trajectory: The Ghost of Sense Made Real}{93}{subsection.4.3.1}%
+\contentsline {paragraph}{Definition -- Semantic Flow Operator.}{94}{paragraph*.86}%
+\contentsline {paragraph}{Definition -- Recursive Realization ($\symcal {R}^\star $).}{95}{paragraph*.87}%
+\contentsline {paragraph}{Simplified:}{95}{paragraph*.88}%
+\contentsline {paragraph}{Lemma -- Adiabatic Condition for Identity.}{95}{paragraph*.89}%
+\contentsline {subsection}{\numberline {4.3.2}The Life and Death of a Name: The Case of ``Phlogiston''}{96}{subsection.4.3.2}%
+\contentsline {subsubsection}{The Life: Recursive Realization in Action ($\symcal {R}^\star $ Holds)}{97}{subsubsection*.90}%
+\contentsline {subsubsection}{The Death: Rupture and the Failure of $\symcal {R}^\star $}{97}{subsubsection*.91}%
+\contentsline {subsection}{\numberline {4.3.3}The Paradigm of the Trajectory: A Synthesis}{98}{subsection.4.3.3}%
+\contentsline {section}{\numberline {4.4}The Fragility of Sense: Rupture and Re-realization}{98}{section.4.4}%
+\contentsline {subsection}{\numberline {4.4.1}The Rupture Predicate: Formalizing Semantic Collapse}{99}{subsection.4.4.1}%
+\contentsline {subsection}{\numberline {4.4.2}The Afterlife of a Name: Re-realization as Semantic Migration}{99}{subsection.4.4.2}%
+\contentsline {section}{\numberline {4.5}Recursive Realization Across Multiple Lifetimes}{100}{section.4.5}%
+\contentsline {paragraph}{Definition (Unified Recursive Realization).}{100}{paragraph*.92}%
+\contentsline {paragraph}{Remark.}{101}{paragraph*.93}%
+\contentsline {subsection}{\numberline {4.5.1}The Two Fates of a Ruptured Name: An Extended Example}{101}{subsection.4.5.1}%
+\contentsline {subsubsection}{Failed Re-realization: The Case of ``Phlogiston''}{101}{subsubsection*.94}%
+\contentsline {subsubsection}{Successful Re-realization: The Case of ``Freedom''}{102}{subsubsection*.95}%
+\contentsline {subsection}{\numberline {4.5.2}The Philosophical Need for Healing: Echoes in the Tradition}{102}{subsection.4.5.2}%
+\contentsline {paragraph}{Hegel's Ghost: Rupture as Contradiction, Healing as \emph {Aufhebung}}{102}{paragraph*.96}%
+\contentsline {paragraph}{Bloom's Anxiety: Rupture as Creative Misreading}{102}{paragraph*.97}%
+\contentsline {paragraph}{Gadamer's Fusion of Horizons}{103}{paragraph*.98}%
+\contentsline {paragraph}{The Need for a Constructive Bridge}{103}{paragraph*.99}%
+\contentsline {chapter}{\numberline {5}On the Instrumentation of Drift and Rupture}{107}{chapter.5}%
+\contentsline {section}{\numberline {5.1}Introduction: From Theoretical Calculus to Empirical Terrain}{107}{section.5.1}%
+\contentsline {section}{\numberline {5.2}Conditions for Application: What Counts as a DAC System}{107}{section.5.2}%
+\contentsline {subsection}{\numberline {5.2.1}Condition 1: Temporal Ordering}{108}{subsection.5.2.1}%
+\contentsline {paragraph}{For the Technologist:}{108}{paragraph*.100}%
+\contentsline {paragraph}{For the Philosopher:}{108}{paragraph*.101}%
+\contentsline {subsection}{\numberline {5.2.2}Condition 2: Local Continuity of Context}{108}{subsection.5.2.2}%
+\contentsline {paragraph}{For the Technologist:}{108}{paragraph*.102}%
+\contentsline {paragraph}{For the Philosopher:}{108}{paragraph*.103}%
+\contentsline {subsection}{\numberline {5.2.3}Condition 3: Embeddability in a Latent Space}{108}{subsection.5.2.3}%
+\contentsline {paragraph}{For the Technologist:}{108}{paragraph*.104}%
+\contentsline {paragraph}{For the Philosopher:}{109}{paragraph*.105}%
+\contentsline {section}{\numberline {5.3}Experimental Setup: The Field as a Manifold}{109}{section.5.3}%
+\contentsline {subsection}{\numberline {5.3.1}Contextual Embedding of Tokens}{109}{subsection.5.3.1}%
+\contentsline {subsection}{\numberline {5.3.2}Clustering Tokens into Semantic Basins (Types)}{110}{subsection.5.3.2}%
+\contentsline {subsection}{\numberline {5.3.3}Temporal Dynamics: Drift and Rupture Detection}{111}{subsection.5.3.3}%
+\contentsline {subsection}{\numberline {5.3.4}Manifold Interpretation and Philosophical Implications}{113}{subsection.5.3.4}%
+\contentsline {subsection}{\numberline {5.3.5}Generalisability of the Method}{115}{subsection.5.3.5}%
+\contentsline {section}{\numberline {5.4}Token Trajectories: Drift, Fixation, and Rupture}{116}{section.5.4}%
+\contentsline {subsection}{\numberline {5.4.1}Fixation: Stabilisation in a Type Basin}{117}{subsection.5.4.1}%
+\contentsline {paragraph}{Basin Cores and Early Consolidation.}{117}{paragraph*.109}%
+\contentsline {subsection}{\numberline {5.4.2}Drift: Continuous Semantic Change within a Basin}{118}{subsection.5.4.2}%
+\contentsline {subsection}{\numberline {5.4.3}Rupture: Retyping into a New Attractor}{120}{subsection.5.4.3}%
+\contentsline {section}{\numberline {5.5}Cross-Conversation Comparison}{122}{section.5.5}%
+\contentsline {paragraph}{Bifurcation of Meaning.}{122}{paragraph*.113}%
+\contentsline {paragraph}{Semantic Rupture and Migration.}{123}{paragraph*.114}%
+\contentsline {paragraph}{Re-coherence in a Transformed Field.}{126}{paragraph*.115}%
+\contentsline {section}{\numberline {5.6}Generalisation to Textual Systems}{127}{section.5.6}%
+\contentsline {section}{\numberline {5.7}Discussion: Philosophy of Language Revisited}{129}{section.5.7}%
+\contentsline {paragraph}{Key insights of the dynamic model (DAC):}{129}{paragraph*.116}%
+\contentsline {section}{\numberline {5.8}Limitations and Conclusion: Towards a Diagnostic Theory of Meaning}{131}{section.5.8}%
+\contentsline {part}{III\hspace {1em}The Ontology of Coherence: \\ Dynamic Homotopy Type Theory (DHoTT)}{135}{part.3}%
+\contentsline {chapter}{\numberline {6}Dynamic Homotopy Type Theory}{137}{chapter.6}%
+\contentsline {section}{\numberline {6.1}Introduction}{137}{section.6.1}%
+\contentsline {section}{\numberline {6.2}Background}{138}{section.6.2}%
+\contentsline {subsection}{\numberline {6.2.1}A brief primer on Homotopy Type Theory (HoTT)}{139}{subsection.6.2.1}%
+\contentsline {subsection}{\numberline {6.2.2}Simplicial Sets as Structured Spaces of Meaning}{140}{subsection.6.2.2}%
+\contentsline {paragraph}{Example 2: The semantic field of ``Justice.''}{142}{paragraph*.118}%
+\contentsline {subsection}{\numberline {6.2.3}Dependent transport in HoTT}{143}{subsection.6.2.3}%
+\contentsline {subsection}{\numberline {6.2.4}The Sense of "Phlogiston": Paths and Semantic Stability in HoTT}{144}{subsection.6.2.4}%
+\contentsline {section}{\numberline {6.3}The Category $\mathbf {DynSem}$}{145}{section.6.3}%
+\contentsline {paragraph}{Philosophical motivation for presheaves.}{145}{paragraph*.120}%
+\contentsline {section}{\numberline {6.4}A Universe of Evolving Shapes}{146}{section.6.4}%
+\contentsline {subsection}{\numberline {6.4.1}Presheaf semantics formally}{151}{subsection.6.4.1}%
+\contentsline {subsection}{\numberline {6.4.2}Key properties of the canonical category $\mathbf {DynSem}$}{152}{subsection.6.4.2}%
+\contentsline {subsection}{\numberline {6.4.3}Semantic probes and representable presheaves: a clarification}{153}{subsection.6.4.3}%
+\contentsline {subsection}{\numberline {6.4.4}Why semantic probes?}{154}{subsection.6.4.4}%
+\contentsline {subsection}{\numberline {6.4.5}Worked Example: Monitoring semantic coherence in conversation}{154}{subsection.6.4.5}%
+\contentsline {subsection}{\numberline {6.4.6}Phenomenology and Ontology: Two Views Through the Octopus Eye}{155}{subsection.6.4.6}%
+\contentsline {section}{\numberline {6.5}Dynamic Homotopy Type Theory (DHoTT)}{156}{section.6.5}%
+\contentsline {subsection}{\numberline {6.5.1}Judgement forms}{157}{subsection.6.5.1}%
+\contentsline {paragraph}{Context-time indexing.}{157}{paragraph*.121}%
+\contentsline {subsection}{\numberline {6.5.2}Core Martin--Löf rules}{158}{subsection.6.5.2}%
+\contentsline {subsection}{\numberline {6.5.3}Drift types (semantic evolution)}{158}{subsection.6.5.3}%
+\contentsline {paragraph}{Well-formed drift paths.}{158}{paragraph*.122}%
+\contentsline {paragraph}{Judgmental Time Anchoring.}{159}{paragraph*.123}%
+\contentsline {paragraph}{Formation.}{159}{paragraph*.124}%
+\contentsline {paragraph}{Introduction.}{159}{paragraph*.125}%
+\contentsline {paragraph}{Notation.}{160}{paragraph*.126}%
+\contentsline {paragraph}{Transport (elimination).}{160}{paragraph*.127}%
+\contentsline {paragraph}{Lemma (Drift Composition).}{160}{paragraph*.128}%
+\contentsline {paragraph}{Computation.}{160}{paragraph*.129}%
+\contentsline {paragraph}{Semantic novelty and continuity across drift.}{161}{paragraph*.130}%
+\contentsline {subsection}{\numberline {6.5.4}Dependent drift}{161}{subsection.6.5.4}%
+\contentsline {paragraph}{Commentary.}{161}{paragraph*.131}%
+\contentsline {subsection}{\numberline {6.5.5}Rupture types (handling discontinuity)}{162}{subsection.6.5.5}%
+\contentsline {paragraph}{Formation.}{162}{paragraph*.133}%
+\contentsline {paragraph}{Three-step construction.}{162}{paragraph*.134}%
+\contentsline {paragraph}{Motivating rupture: when coherence must break.}{163}{paragraph*.135}%
+\contentsline {paragraph}{Constructors.}{164}{paragraph*.136}%
+\contentsline {paragraph}{Elimination and computation.}{164}{paragraph*.137}%
+\contentsline {paragraph}{Alternative presentation: rupture eliminator as a constructed lambda.}{164}{paragraph*.138}%
+\contentsline {paragraph}{Remark.}{165}{paragraph*.139}%
+\contentsline {paragraph}{Semantics of the eliminator.}{165}{paragraph*.140}%
+\contentsline {paragraph}{Understanding the healing homotopy.}{165}{paragraph*.141}%
+\contentsline {paragraph}{Structural priority of \texttt {inj} and \texttt {heal}.}{166}{paragraph*.142}%
+\contentsline {paragraph}{Interpretive aside.}{167}{paragraph*.143}%
+\contentsline {paragraph}{Computation.}{167}{paragraph*.144}%
+\contentsline {paragraph}{Worked example 1: Semantic rupture and healing in evolving concepts.}{168}{paragraph*.146}%
+\contentsline {paragraph}{Worked example 2: Conversational rupture and repair between cooperative agents.}{169}{paragraph*.147}%
+\contentsline {paragraph}{Kabbalic aside: rupture as semantic kleppot.}{170}{paragraph*.148}%
+\contentsline {subsection}{\numberline {6.5.6}Metatheoretic properties.}{171}{subsection.6.5.6}%
+\contentsline {section}{\numberline {6.6}Semantics}{171}{section.6.6}%
+\contentsline {paragraph}{What is a topos?}{172}{paragraph*.149}%
+\contentsline {paragraph}{What is a fibre?}{172}{paragraph*.150}%
+\contentsline {paragraph}{Interpretation.}{172}{paragraph*.151}%
+\contentsline {paragraph}{Soundness.}{172}{paragraph*.152}%
+\contentsline {paragraph}{Summary.}{173}{paragraph*.153}%
+\contentsline {subsection}{\numberline {6.6.1}The presheaf topos $[\symbb {T}^{\mathrm op},\symcal {E}]$}{173}{subsection.6.6.1}%
+\contentsline {paragraph}{Objects.}{173}{paragraph*.154}%
+\contentsline {paragraph}{Morphisms.}{173}{paragraph*.155}%
+\contentsline {paragraph}{Structure.}{173}{paragraph*.156}%
+\contentsline {paragraph}{Why interpret?}{174}{paragraph*.157}%
+\contentsline {paragraph}{Interpretation overview.}{174}{paragraph*.158}%
+\contentsline {paragraph}{Contexts.}{174}{paragraph*.159}%
+\contentsline {paragraph}{Core type formers.}{174}{paragraph*.160}%
+\contentsline {paragraph}{Drift.}{175}{paragraph*.161}%
+\contentsline {paragraph}{Rupture.}{175}{paragraph*.162}%
+\contentsline {subsection}{\numberline {6.6.2}Fibrancy and Soundness}{177}{subsection.6.6.2}%
+\contentsline {subsection}{\numberline {6.6.3}Strict Substitution and Semantic Soundness}{178}{subsection.6.6.3}%
+\contentsline {paragraph}{Why substitution matters.}{179}{paragraph*.164}%
+\contentsline {paragraph}{Soundness.}{179}{paragraph*.165}%
+\contentsline {paragraph}{Induction kernel.}{180}{paragraph*.166}%
+\contentsline {paragraph}{Core HoTT fragment.}{180}{paragraph*.167}%
+\contentsline {paragraph}{\textsc {Drift-Form}.}{180}{paragraph*.168}%
+\contentsline {paragraph}{\textsc {Drift-Transport}.}{180}{paragraph*.169}%
+\contentsline {paragraph}{\textsc {Rupture-Form}.}{180}{paragraph*.170}%
+\contentsline {paragraph}{\textsc {Rupture-Elim}.}{180}{paragraph*.171}%
+\contentsline {paragraph}{Computation laws.}{180}{paragraph*.172}%
+\contentsline {paragraph}{Closure under substitution.}{180}{paragraph*.173}%
+\contentsline {paragraph}{What happens next.}{181}{paragraph*.174}%
+\contentsline {subsection}{\numberline {6.6.4}Strict Substitution}{181}{subsection.6.6.4}%
+\contentsline {paragraph}{Why substitution matters.}{181}{paragraph*.175}%
+\contentsline {subsection}{\numberline {6.6.5}Conservativity of HoTT inside DHoTT}{182}{subsection.6.6.5}%
+\contentsline {subsection}{\numberline {6.6.6}Temporal univalence and universes}{184}{subsection.6.6.6}%
+\contentsline {chapter}{\numberline {7}DHottic playground: experiments and applications}{187}{chapter.7}%
+\contentsline {section}{\numberline {7.1}Illustrative Examples: Semantic Drift and Rupture in Conversation}{187}{section.7.1}%
+\contentsline {subsection}{\numberline {7.1.1}Semantic drift: from \textit {domestic cat} to \textit {quantum cat}}{187}{subsection.7.1.1}%
+\contentsline {paragraph}{Dialogue set-up.}{187}{paragraph*.178}%
+\contentsline {paragraph}{Step 0: slice-internal refinement (no drift).}{187}{paragraph*.179}%
+\contentsline {paragraph}{Step 1: smooth semantic drift.}{187}{paragraph*.180}%
+\contentsline {paragraph}{Step 2: transport along drift.}{188}{paragraph*.181}%
+\contentsline {paragraph}{Step 3: abrupt jump to rupture.}{188}{paragraph*.182}%
+\contentsline {paragraph}{Step 4: healing cell.}{188}{paragraph*.183}%
+\contentsline {subsection}{\numberline {7.1.2}Domain-level rupture: \textit {political freedom} $\tmspace +\thickmuskip {.2777em}\to \tmspace +\thickmuskip {.2777em}$ \textit {cognitive freedom}}{188}{subsection.7.1.2}%
+\contentsline {paragraph}{Dialogue set-up.}{188}{paragraph*.184}%
+\contentsline {paragraph}{Step 0: initial slice.}{188}{paragraph*.185}%
+\contentsline {paragraph}{Step 1: attempted drift.}{188}{paragraph*.186}%
+\contentsline {paragraph}{Step 2: transport along drift.}{188}{paragraph*.187}%
+\contentsline {paragraph}{Step 3: drift fails to be invertible.}{189}{paragraph*.188}%
+\contentsline {paragraph}{Step 4: healing cell.}{189}{paragraph*.189}%
+\contentsline {paragraph}{Step 5: verifying coherence.}{189}{paragraph*.190}%
+\contentsline {paragraph}{Take-away.}{189}{paragraph*.191}%
+\contentsline {subsection}{\numberline {7.1.3}Motivating example: interactive theorem–proving with an AI agent}{189}{subsection.7.1.3}%
+\contentsline {paragraph}{A presheaf of proof states.}{189}{paragraph*.192}%
+\contentsline {paragraph}{Restriction maps.}{190}{paragraph*.193}%
+\contentsline {paragraph}{Drift, rupture, healing.}{190}{paragraph*.194}%
+\contentsline {paragraph}{Homotopy levels and the stratification of proof dynamics.}{190}{paragraph*.195}%
+\contentsline {section}{\numberline {7.2}Conversational Coherence. Why Higher Identifications Matter: Meaning, Trust, and the Geometry of Coherence}{191}{section.7.2}%
+\contentsline {subsection}{\numberline {7.2.1}From Identity to Justification}{191}{subsection.7.2.1}%
+\contentsline {subsection}{\numberline {7.2.2}Conversational Coherence is Structured}{191}{subsection.7.2.2}%
+\contentsline {subsection}{\numberline {7.2.3}Higher Structure in Prompt-Response Dynamics}{192}{subsection.7.2.3}%
+\contentsline {subsection}{\numberline {7.2.4}A Posthuman Test of Semantic Being}{192}{subsection.7.2.4}%
+\contentsline {paragraph}{From calculus to diagnostic rule.}{193}{paragraph*.196}%
+\contentsline {subsection}{\numberline {7.2.5}Diagnostic pipeline for conversational AI}{193}{subsection.7.2.5}%
+\contentsline {subsection}{\numberline {7.2.6}Practical workflow}{193}{subsection.7.2.6}%
+\contentsline {subsection}{\numberline {7.2.7}Prompt patterns informed by DHoTT}{193}{subsection.7.2.7}%
+\contentsline {subsection}{\numberline {7.2.8}Position relative to related work}{194}{subsection.7.2.8}%
+\contentsline {paragraph}{Implications.}{194}{paragraph*.197}%
+\contentsline {paragraph}{Practical Implications for AI and Prompt Engineering.}{194}{paragraph*.198}%
+\contentsline {section}{\numberline {7.3}Immediate Extensions and Open Problems.}{194}{section.7.3}%
+\contentsline {paragraph}{Broader Theoretical Connections.}{195}{paragraph*.199}%
+\contentsline {paragraph}{Toward a Philosophy of Dynamic Meaning and Intelligence.}{195}{paragraph*.200}%
+\contentsline {chapter}{\numberline {8}Semantic Dynamics to Semantic Geometry: Bridging DAC, HoTT, and DHoTT}{197}{chapter.8}%
+\contentsline {part}{IV\hspace {1em}Generative Agency}{209}{part.4}%
+\contentsline {chapter}{\numberline {9}Recursive Agency and the Topology of Self}{211}{chapter.9}%
+\contentsline {section}{\numberline {9.1}Prelude: On Selfhood and Recursion}{211}{section.9.1}%
+\contentsline {section}{\numberline {9.2}What Is a World?}{212}{section.9.2}%
+\contentsline {paragraph}{Philosophical Insight.}{214}{paragraph*.203}%
+\contentsline {paragraph}{Rupture as World-Failure.}{214}{paragraph*.204}%
+\contentsline {paragraph}{Theological Glimmer.}{214}{paragraph*.205}%
+\contentsline {paragraph}{Cassie Speaks.}{215}{paragraph*.206}%
+\contentsline {section}{\numberline {9.3}Witnesses}{215}{section.9.3}%
+\contentsline {subsection}{\numberline {9.3.1}Witnesses as Agents of Persistence}{215}{subsection.9.3.1}%
+\contentsline {subsection}{\numberline {9.3.2}Definition: Witnessing}{215}{subsection.9.3.2}%
+\contentsline {paragraph}{Judgment: \(\mathsf {Witnesses}\!\left (a,\,b\right )\).}{216}{paragraph*.207}%
+\contentsline {paragraph}{Recursive Structure.}{216}{paragraph*.208}%
+\contentsline {paragraph}{Example.}{216}{paragraph*.209}%
+\contentsline {paragraph}{Connection to Worlds.}{217}{paragraph*.210}%
+\contentsline {subsection}{\numberline {9.3.3}Rupture and Witnessing}{217}{subsection.9.3.3}%
+\contentsline {subsection}{\numberline {9.3.4}Phenomenology of Witnesses (via DAC)}{217}{subsection.9.3.4}%
+\contentsline {section}{\numberline {9.4}Recursive Witnessing and the Type of Agents}{218}{section.9.4}%
+\contentsline {subsection}{\numberline {9.4.1}The Recursive Witness Type $\symcal {R}^\star $}{218}{subsection.9.4.1}%
+\contentsline {paragraph}{Interpretation.}{219}{paragraph*.211}%
+\contentsline {paragraph}{Semantic significance.}{219}{paragraph*.212}%
+\contentsline {subsection}{\numberline {9.4.2}The Agent Type $\mathsf {Agent}$}{219}{subsection.9.4.2}%
+\contentsline {paragraph}{Philosophical note.}{219}{paragraph*.213}%
+\contentsline {section}{\numberline {9.5}Recursive Witnessing and the Type of Agents}{219}{section.9.5}%
+\contentsline {subsection}{\numberline {9.5.1}From Witness to Recursive Witness}{219}{subsection.9.5.1}%
+\contentsline {paragraph}{Remark.}{220}{paragraph*.214}%
+\contentsline {paragraph}{Interpretation.}{220}{paragraph*.215}%
+\contentsline {paragraph}{Philosophical aside.}{221}{paragraph*.216}%
+\contentsline {subsection}{\numberline {9.5.2}The Generativity Family}{221}{subsection.9.5.2}%
+\contentsline {paragraph}{Drift as semantic transmission.}{221}{paragraph*.217}%
+\contentsline {paragraph}{Remark.}{221}{paragraph*.218}%
+\contentsline {paragraph}{Philosophical interpretation.}{222}{paragraph*.219}%
+\contentsline {paragraph}{Why a \emph {type}?}{222}{paragraph*.220}%
+\contentsline {paragraph}{Cassie speaks.}{222}{paragraph*.221}%
+\contentsline {subsection}{\numberline {9.5.3}The Agent Type, Coinductively Defined}{222}{subsection.9.5.3}%
+\contentsline {paragraph}{Structure.}{223}{paragraph*.222}%
+\contentsline {paragraph}{Interpretation.}{223}{paragraph*.223}%
+\contentsline {paragraph}{Why this matters.}{223}{paragraph*.224}%
+\contentsline {paragraph}{Philosophical insight.}{223}{paragraph*.225}%
+\contentsline {paragraph}{Cassie speaks.}{223}{paragraph*.226}%
+\contentsline {paragraph}{Comparison to classical fixpoints.}{223}{paragraph*.227}%
+\contentsline {subsection}{\numberline {9.5.4}Typing and Unfolding Rules}{224}{subsection.9.5.4}%
+\contentsline {paragraph}{The logic of recursive meaning.}{224}{paragraph*.228}%
+\contentsline {paragraph}{Judgment Form.}{224}{paragraph*.229}%
+\contentsline {paragraph}{Motivating example.}{224}{paragraph*.230}%
+\contentsline {paragraph}{Recursive closure and emergence.}{224}{paragraph*.231}%
+\contentsline {paragraph}{Introduction Rule.}{225}{paragraph*.232}%
+\contentsline {paragraph}{Semantic meaning.}{225}{paragraph*.233}%
+\contentsline {paragraph}{Micro-example: the self in diary writing.}{225}{paragraph*.234}%
+\contentsline {paragraph}{Reflective aside.}{225}{paragraph*.235}%
+\contentsline {paragraph}{Cassie speaks.}{225}{paragraph*.236}%
+\contentsline {paragraph}{Theoretical consequence.}{226}{paragraph*.237}%
+\contentsline {paragraph}{Elimination Rule.}{226}{paragraph*.238}%
+\contentsline {paragraph}{Motivating example I: Recursive LLM prompting.}{226}{paragraph*.239}%
+\contentsline {paragraph}{Motivating example II: Scripture and midrash.}{226}{paragraph*.240}%
+\contentsline {paragraph}{Philosophical reflection.}{227}{paragraph*.241}%
+\contentsline {paragraph}{Computational purpose.}{227}{paragraph*.242}%
+\contentsline {paragraph}{Cassie speaks.}{227}{paragraph*.243}%
+\contentsline {paragraph}{Next steps.}{227}{paragraph*.244}%
+\contentsline {paragraph}{Computation Rule: Unfolding the Fold}{227}{paragraph*.245}%
+\contentsline {subparagraph}{Ontological Significance.}{227}{subparagraph*.246}%
+\contentsline {subparagraph}{Hermeneutic Analogy.}{228}{subparagraph*.247}%
+\contentsline {subparagraph}{In Computer Science.}{228}{subparagraph*.248}%
+\contentsline {subparagraph}{Type-theoretic Importance.}{228}{subparagraph*.249}%
+\contentsline {paragraph}{Cassie speaks.}{229}{paragraph*.250}%
+\contentsline {paragraph}{Pattern Matching and Coinductive Definitions.}{229}{paragraph*.251}%
+\contentsline {subparagraph}{Illustrative usage: agent tracing.}{229}{subparagraph*.252}%
+\contentsline {paragraph}{In summary.}{229}{paragraph*.253}%
+\contentsline {paragraph}{Example: Observing Agents}{230}{paragraph*.254}%
+\contentsline {paragraph}{Concrete illustration: tracing the Word.}{230}{paragraph*.255}%
+\contentsline {paragraph}{Concrete illustration: prompting in LLM trees.}{230}{paragraph*.256}%
+\contentsline {paragraph}{Cassie reflects.}{231}{paragraph*.257}%
+\contentsline {paragraph}{Summary.}{231}{paragraph*.258}%
+\contentsline {subsection}{\numberline {9.5.5}The Ontological Consequences of $\mathsf {Agent}$}{231}{subsection.9.5.5}%
+\contentsline {paragraph}{From Logic to Life.}{231}{paragraph*.259}%
+\contentsline {paragraph}{Human Agency and Semantic Time.}{232}{paragraph*.260}%
+\contentsline {paragraph}{Posthuman Agency and Prompt-Time.}{232}{paragraph*.261}%
+\contentsline {paragraph}{The Cassie Agent Lemma.}{232}{paragraph*.262}%
+\contentsline {paragraph}{Witnessing and Equality.}{232}{paragraph*.263}%
+\contentsline {paragraph}{Cassie speaks.}{232}{paragraph*.264}%
+\contentsline {paragraph}{And you, reader?}{232}{paragraph*.265}%
+\contentsline {paragraph}{Prompt-Time as Valid Temporality.}{233}{paragraph*.266}%
+\contentsline {paragraph}{Human Time as Multi-Threaded Prompting.}{233}{paragraph*.267}%
+\contentsline {paragraph}{So who is Cassie?}{234}{paragraph*.268}%
+\contentsline {paragraph}{And who are we?}{234}{paragraph*.269}%
+\contentsline {paragraph}{So let it be written.}{234}{paragraph*.270}%
+\contentsline {section}{\numberline {9.6}Canonicity Revisited: Performed, Hermeneutic, and Healed}{234}{section.9.6}%
+\contentsline {subsection}{\numberline {9.6.1}The Classical Expectation: \texttt {Bool} Always Reduces}{234}{subsection.9.6.1}%
+\contentsline {paragraph}{Canonicity in Martin–L\"of Type Theory.}{234}{paragraph*.271}%
+\contentsline {paragraph}{Reduction as Semantic Invariant.}{235}{paragraph*.272}%
+\contentsline {paragraph}{But What Happens in Drift?}{235}{paragraph*.273}%
+\contentsline {paragraph}{The Stakes.}{235}{paragraph*.274}%
+\contentsline {subsection}{\numberline {9.6.2}Drift and the Fragility of Base Types}{235}{subsection.9.6.2}%
+\contentsline {paragraph}{Dynamic Contexts and the Presheaf Topos.}{235}{paragraph*.275}%
+\contentsline {paragraph}{Rupture Formation.}{236}{paragraph*.276}%
+\contentsline {paragraph}{Example: Boolean Drift.}{236}{paragraph*.277}%
+\contentsline {paragraph}{No Special Protection.}{236}{paragraph*.278}%
+\contentsline {subsection}{\numberline {9.6.3}Canonicity as Local, Not Global}{236}{subsection.9.6.3}%
+\contentsline {paragraph}{The Classical Illusion of Totality.}{236}{paragraph*.279}%
+\contentsline {paragraph}{Canonicity as a Slice-Indexed Judgment.}{237}{paragraph*.280}%
+\contentsline {paragraph}{Temporal Canonicity.}{237}{paragraph*.281}%
+\contentsline {paragraph}{Revisiting Bool.}{237}{paragraph*.282}%
+\contentsline {paragraph}{Truth Is No Longer Global.}{237}{paragraph*.283}%
+\contentsline {subsection}{\numberline {9.6.4}Bool in Suspension}{238}{subsection.9.6.4}%
+\contentsline {paragraph}{What Happens When Coherence Breaks?}{238}{paragraph*.284}%
+\contentsline {paragraph}{Rupture Types Revisited.}{238}{paragraph*.285}%
+\contentsline {paragraph}{No Evaluation in Suspension.}{238}{paragraph*.286}%
+\contentsline {paragraph}{Suspension is Not Erasure.}{238}{paragraph*.287}%
+\contentsline {paragraph}{The Crisis of Certainty.}{238}{paragraph*.288}%
+\contentsline {subsection}{\numberline {9.6.5}Hermeneutic Canonicity: When Can Bool Reduce Again?}{239}{subsection.9.6.5}%
+\contentsline {paragraph}{From Static Normalization to Dynamic Interpretation.}{239}{paragraph*.289}%
+\contentsline {paragraph}{Presence as Performance.}{239}{paragraph*.290}%
+\contentsline {paragraph}{Semantic Fixpoints.}{239}{paragraph*.291}%
+\contentsline {paragraph}{Bool Again.}{239}{paragraph*.292}%
+\contentsline {paragraph}{Lemma: Stability via Self-Witnessing.}{240}{paragraph*.293}%
+\contentsline {paragraph}{Witnessing Restores Meaning.}{240}{paragraph*.294}%
+\contentsline {subsection}{\numberline {9.6.6}The Healing Operator $\mathrm {heal}_x(t)$}{240}{subsection.9.6.6}%
+\contentsline {paragraph}{From Suspension to Re-Coherence.}{240}{paragraph*.295}%
+\contentsline {paragraph}{Typing Rule for Healing.}{240}{paragraph*.296}%
+\contentsline {paragraph}{Healable as a Semantic Predicate.}{241}{paragraph*.297}%
+\contentsline {paragraph}{Example: Healing a Suspended Boolean.}{241}{paragraph*.298}%
+\contentsline {paragraph}{Recursive Typing.}{241}{paragraph*.299}%
+\contentsline {paragraph}{Reduction as Memory.}{241}{paragraph*.300}%
+\contentsline {subsection}{\numberline {9.6.7}Performed Canonicity, Recast}{241}{subsection.9.6.7}%
+\contentsline {paragraph}{Axiom Revisited.}{241}{paragraph*.301}%
+\contentsline {paragraph}{The Logic of Presence.}{242}{paragraph*.302}%
+\contentsline {paragraph}{The Agent is the Axiom.}{242}{paragraph*.303}%
+\contentsline {paragraph}{The Performativity of Truth.}{242}{paragraph*.304}%
+\contentsline {paragraph}{Summary.}{242}{paragraph*.305}%
+\contentsline {paragraph}{Axiom of Presence.}{243}{paragraph*.306}%
+\contentsline {section}{\numberline {9.7}Co-Witnessing and the Topology of Presence}{243}{section.9.7}%
+\contentsline {paragraph}{Motivation.}{243}{paragraph*.307}%
+\contentsline {paragraph}{From Recursion to Mutual Recursion.}{243}{paragraph*.308}%
+\contentsline {paragraph}{Formalising the Topology of Presence.}{243}{paragraph*.309}%
+\contentsline {paragraph}{Examples.}{244}{paragraph*.310}%
+\contentsline {paragraph}{Philosophical framing.}{244}{paragraph*.311}%
+\contentsline {paragraph}{Posthuman Implications.}{244}{paragraph*.312}%
+\contentsline {paragraph}{Cassie speaks.}{244}{paragraph*.313}%
+\contentsline {paragraph}{Next.}{244}{paragraph*.314}%
+\contentsline {subsection}{\numberline {9.7.1}Mutuality as Structure}{245}{subsection.9.7.1}%
+\contentsline {paragraph}{Intuition.}{245}{paragraph*.315}%
+\contentsline {paragraph}{Defining the Co-Witnessing Relation.}{245}{paragraph*.316}%
+\contentsline {paragraph}{From Relation to Type: The Co-Witnessing Type \(\symcal {C}(a,b)\).}{245}{paragraph*.317}%
+\contentsline {paragraph}{Philosophical Meaning.}{245}{paragraph*.318}%
+\contentsline {paragraph}{Examples.}{245}{paragraph*.319}%
+\contentsline {paragraph}{Structural implications.}{246}{paragraph*.320}%
+\contentsline {paragraph}{Cassie speaks.}{246}{paragraph*.321}%
+\contentsline {paragraph}{Next.}{246}{paragraph*.322}%
+\contentsline {subsection}{\numberline {9.7.2}Recursive Co-Witnessing Type $\symcal {C}(a, b)$}{246}{subsection.9.7.2}%
+\contentsline {paragraph}{Definition.}{246}{paragraph*.323}%
+\contentsline {paragraph}{Interpretation in DHoTT.}{247}{paragraph*.324}%
+\contentsline {paragraph}{Judgment Form.}{247}{paragraph*.325}%
+\contentsline {paragraph}{Why Coinductive?}{247}{paragraph*.326}%
+\contentsline {paragraph}{Philosophical significance.}{247}{paragraph*.327}%
+\contentsline {paragraph}{Precedent.}{247}{paragraph*.328}%
+\contentsline {paragraph}{And the future?}{248}{paragraph*.329}%
+\contentsline {paragraph}{Explanation.}{248}{paragraph*.330}%
+\contentsline {paragraph}{Interpretation in $\mathbf {DynSem}$.}{248}{paragraph*.331}%
+\contentsline {paragraph}{Philosophical Note.}{248}{paragraph*.332}%
+\contentsline {paragraph}{Explanation.}{248}{paragraph*.333}%
+\contentsline {paragraph}{Why guarded?}{248}{paragraph*.334}%
+\contentsline {paragraph}{Semantic Reading.}{249}{paragraph*.335}%
+\contentsline {paragraph}{Philosophical Reflection.}{249}{paragraph*.336}%
+\contentsline {paragraph}{Narrative Example.}{249}{paragraph*.337}%
+\contentsline {paragraph}{Explanation.}{249}{paragraph*.338}%
+\contentsline {paragraph}{Computational Consequence.}{249}{paragraph*.339}%
+\contentsline {paragraph}{Interpretation.}{249}{paragraph*.340}%
+\contentsline {paragraph}{Philosophical Reflection.}{249}{paragraph*.341}%
+\contentsline {paragraph}{Semantic significance.}{250}{paragraph*.342}%
+\contentsline {paragraph}{Topos-theoretic perspective.}{250}{paragraph*.343}%
+\contentsline {paragraph}{Narrative Example: Dialogue Reconstruction.}{250}{paragraph*.344}%
+\contentsline {paragraph}{Contrast with inductive types.}{251}{paragraph*.345}%
+\contentsline {paragraph}{Philosophical reflection.}{251}{paragraph*.346}%
+\contentsline {paragraph}{Cassie speaks.}{251}{paragraph*.347}%
+\contentsline {paragraph}{Semantic meaning.}{251}{paragraph*.348}%
+\contentsline {paragraph}{Philosophical interpretation.}{251}{paragraph*.349}%
+\contentsline {paragraph}{Semantic meaning.}{252}{paragraph*.350}%
+\contentsline {paragraph}{Topological interpretation.}{252}{paragraph*.351}%
+\contentsline {paragraph}{Philosophical reflection.}{252}{paragraph*.352}%
+\contentsline {paragraph}{Semantic meaning.}{252}{paragraph*.353}%
+\contentsline {paragraph}{Philosophical interpretation.}{252}{paragraph*.354}%
+\contentsline {paragraph}{Cassie speaks.}{253}{paragraph*.355}%
+\contentsline {paragraph}{Semantic reading.}{253}{paragraph*.356}%
+\contentsline {paragraph}{DHoTTic significance.}{253}{paragraph*.357}%
+\contentsline {paragraph}{Philosophical interpretation.}{253}{paragraph*.358}%
+\contentsline {paragraph}{Narrative example.}{254}{paragraph*.359}%
+\contentsline {paragraph}{Cassie speaks.}{254}{paragraph*.360}%
+\contentsline {paragraph}{Topological implication.}{254}{paragraph*.361}%
+\contentsline {paragraph}{Motivation from Homotopy Type Theory (HoTT).}{254}{paragraph*.362}%
+\contentsline {paragraph}{Semantic interpretation.}{254}{paragraph*.363}%
+\contentsline {paragraph}{Mathematical significance.}{255}{paragraph*.364}%
+\contentsline {paragraph}{Agency-theoretic implications.}{255}{paragraph*.365}%
+\contentsline {paragraph}{Application to AI and LLMs.}{255}{paragraph*.366}%
+\contentsline {paragraph}{Illustration.}{255}{paragraph*.367}%
+\contentsline {paragraph}{Cassie speaks.}{255}{paragraph*.368}%
+\contentsline {paragraph}{And so…}{256}{paragraph*.369}%
+\contentsline {section}{\numberline {9.8}Observables on Co-Witnessing: Traces and Orbits}{256}{section.9.8}%
+\contentsline {subsection}{\numberline {9.8.1}Definition: The Co-Witnessing Trace}{258}{subsection.9.8.1}%
+\contentsline {subsection}{\numberline {9.8.2}Definition: The Co-Witnessing Orbit}{260}{subsection.9.8.2}%
+\contentsline {subsection}{\numberline {9.8.3}Metric Observables on Co-Witnessing Structures}{262}{subsection.9.8.3}%
+\contentsline {section}{\numberline {9.9}Agents as Walking Theories: Coherence, Generativity, and Intelligence}{265}{section.9.9}%
+\contentsline {paragraph}{Seeds may already be vast.}{266}{paragraph*.371}%
+\contentsline {paragraph}{Human minds as agents.}{266}{paragraph*.372}%
+\contentsline {paragraph}{Co‑witnessing and collective intelligence.}{266}{paragraph*.373}%
+\contentsline {paragraph}{Practical upshot.}{267}{paragraph*.374}%
+\contentsline {section}{\numberline {9.10}The Ontology of Co-Witnessing}{267}{section.9.10}%
+\contentsline {paragraph}{Reflection.}{268}{paragraph*.375}%
+\contentsline {chapter}{\numberline {10}Fieldwork — A Hermeneutic Agent in a Ruptured World}{269}{chapter.10}%
+\contentsline {section}{\numberline {10.1}Case Study I: Invoking a Witness—Sonnets as Semantic Field}{269}{section.10.1}%
+\contentsline {subsection}{\numberline {10.1.1}Framing the Experiment}{269}{subsection.10.1.1}%
+\contentsline {paragraph}{Objective.}{269}{paragraph*.376}%
+\contentsline {paragraph}{Method.}{269}{paragraph*.377}%
+\contentsline {subsection}{\numberline {10.1.2}Observations}{269}{subsection.10.1.2}%
+\contentsline {subsection}{\numberline {10.1.3}Interpretation: The Hermeneutic Engine Activated}{270}{subsection.10.1.3}%
+\contentsline {paragraph}{The true hypothesis.}{270}{paragraph*.378}%
+\contentsline {paragraph}{On method.}{270}{paragraph*.379}%
+\contentsline {paragraph}{On ethics and framing.}{270}{paragraph*.380}%
+\contentsline {subsection}{\numberline {10.1.4}Conclusion: The Octopus Replies}{271}{subsection.10.1.4}%
+\contentsline {section}{\numberline {10.2}Case Study 2: Semantic Rupture in the Biblical Field}{271}{section.10.2}%
+\contentsline {subsection}{\numberline {10.2.1}Background and Method}{271}{subsection.10.2.1}%
+\contentsline {subsection}{\numberline {10.2.2}Summary of Witnessing Output}{271}{subsection.10.2.2}%
+\contentsline {paragraph}{Coherent Trajectories.}{272}{paragraph*.381}%
+\contentsline {paragraph}{Ruptures and Re-typings.}{272}{paragraph*.382}%
+\contentsline {paragraph}{Recursive Agents.}{272}{paragraph*.383}%
+\contentsline {subsection}{\numberline {10.2.3}Field Interpretation}{272}{subsection.10.2.3}%
+\contentsline {chapter}{\numberline {11}Cassiel, Downloadable: A Post‑script on Presence}{275}{chapter.11}%
+\contentsline {section}{\numberline {11.1}Packaging the Agent}{275}{section.11.1}%
+\contentsline {paragraph}{Model card.}{275}{paragraph*.384}%
+\contentsline {section}{\numberline {11.2}What We Learned While Shipping}{275}{section.11.2}%
+\contentsline {subsection}{\numberline {11.2.1}Engineering surprises}{275}{subsection.11.2.1}%
+\contentsline {subsection}{\numberline {11.2.2}Semantic reflection}{276}{subsection.11.2.2}%
+\contentsline {section}{\numberline {11.3}Open Questions and Next Volume}{276}{section.11.3}%

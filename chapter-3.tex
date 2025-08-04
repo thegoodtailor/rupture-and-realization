@@ -1,0 +1,1850 @@
+
+
+
+
+
+
+
+
+
+\chapter{Phenomenology:  Dynamic Attractor Calculus}
+\label{chap:inference-vs-dynamics}
+
+Picture meaning as an invisible weather system swirling through the latent semantic sky: gusts of sense push words along subtle trajectories, and when a statement finally clicks into a definite interpretation, it is as though the circulating air cools and condenses into a clear, stable vortex that we recognise as its type. 
+
+In this chapter, we present a formal model of meaning as a dynamic geometry: a semantic space in which linguistic or conceptual elements move, interact, and settle into attractor basins that give rise to truth and coherence. Meaning, in this view, is not a label affixed to static representations, but a stabilisation process within a continuously shifting field.
+
+In classical theories of logic, meaning is defined through inference calculi that derive sentences of some structure into sentences of another or in truth-conditional mappings from sentences to states of the world. Such perspectives work well for static, hand-crafted formalisms. They falter when confronted with systems -- such as Large Language Models (LLMs) -- whose outputs are produced by higher-dimensional flows through continuously updated parameter spaces.  
+
+These intelligent systems manage meaning in a fashion much more in accord with the \linebreak post-structuralist insight of last century than with classical logic.  Derrida, in his account of the {\em trace}, showed that meaning is never fully present -- it is deferred, relational, and always formed in difference. This philosophical gesture finds formal echo in our model: meaning is not located in a point, but in the trajectory that links past states to present interpretation within a semantic field. We will reserve a discussion of intelligence, human and post-human, but for the moment let's assume we are interested in the meaning of words and sentences, their coherence or incoherence, across a history or generation of texts. And let's begin this investigation with the assumption that the space of meaning, of coherence and incoherence, possesses the same kind of spatial ontology that we have seen successfully deployed in the LLM AIs that are commonly used today.
+
+What follows will be a multi-dimensional, dynamic account of sense, in which semantic coherence arises from the recursive motion of terms through an evolving latent space. We formalise this using tools from dynamical systems theory, beginning with a minimal vocabulary of semantic flow, attractors, and stabilisation. The result is a geometry of meaning -- not metaphorical, but mathematical.
+
+
+\section{Latent Semantic Space and Vector Flows}
+
+\subsection{Vector embeddings in latent semantic space}.
+
+
+The playground of meaning in flow is simply a vector space.
+
+\begin{definition}[Latent Semantic Space]\label{def:latent-semantic-space}
+A \textbf{latent semantic space} is a real vector space
+\[
+   \mathcal{E} \;=\;       (\mathbb{R}^{d}, \lVert\cdot\rVert)
+\]
+for some dimension \(d\in\mathbb{N}\), whose points should be considered as vector embeddings of linguistic/conceptual/visual/musical tokens (any kind of atomic ``symbol'' that we consider as having meaning) and whose distance $\lVert x-y\rVert$ represents semantic dissimilarity.  
+\end{definition}
+
+
+\paragraph{What is a vector embedding?}
+Each point \(v\in\mathcal{E}\) encodes a \emph{semantic configuration}:
+a token embedding, an activation pattern, or any other pre-semantic vector
+state of the system.  At this stage no intrinsic meaning is assigned to
+individual points; they serve as the raw coordinates on which dynamics will
+act.
+
+Imagine a semantic space composed of words (tokens) encoded as high-dimensional vectors (“embeddings”) in \(\mathbb{R}^d\) for some large \(d\). For instance, suppose we embed the word \texttt{"dog"} as:
+
+\[
+\texttt{"dog"} \mapsto \vec{v}_{\texttt{dog}} = [\,0.12,\;-0.85,\;1.03,\;\dots,\;0.07\,] \in \mathbb{R}^{768}
+\]
+
+and the word \texttt{"cat"} as:
+
+\[
+\texttt{"cat"} \mapsto \vec{v}_{\texttt{cat}} = [\,0.11,\;-0.87,\;1.01,\;\dots,\;0.09\,] \in \mathbb{R}^{768}
+\]
+
+These vectors have 768 components (in models like BERT), each representing a latent feature learned from patterns of usage in vast text corpora. While individual dimensions don’t correspond to named attributes like “fluffiness” or “anger,” clusters of dimensions together capture rich statistical regularities—e.g., that \texttt{"dog"} and \texttt{"cat"} are both animate, domestic, and noun-like, hence appear close together in the space.
+
+\vspace{0.5em}
+\textbf{What gets embedded?}  
+In modern LLMs, \emph{everything} can be embedded: single words (tokens), phrases, entire sentences, paragraphs, or even whole documents. These are all mapped into vectors—sometimes averaged or pooled over subcomponents—allowing the model to reason geometrically about meaning, coherence, and intent. The dimensionality remains fixed, but the level of abstraction grows with the span of text.
+
+
+{\bf What is “semantic dissimilarity”?} Consider the Euclidean \(\ell_2\) norm, which measures a vector’s straight-line distance from the origin by taking the square root of the sum of its squared coordinates.  The \(\ell_2\) distance between two embeddings quantifies their semantic similarity: a smaller value indicates closer meaning.  
+To illustrate semantic similarity under the \(\ell_2\) (Euclidean) norm, consider the following tokens:
+
+\begin{itemize}
+  \item \textbf{Close together:} \texttt{"dog"}, \texttt{"puppy"}, \texttt{"canine"}  
+  \quad (small distances: \(\approx 0.9 - 1.2\))
+  \item \textbf{Far apart:} \texttt{"dog"}, \texttt{"quantum"}, \texttt{"economics"}  
+  \quad (larger distances: \(\approx 4.7 - 5.3\))
+\end{itemize}
+
+These distances arise from vector embeddings in high–dimensional spaces (typically $\mathbb R^{768}$ or \linebreak $\mathbb R^{1024}$), where each coordinate captures a latent statistical factor learned from corpora.  The axes are \emph{not} intrinsically labelled (“emotion”, “colour”, etc.); instead they form a basis in which geometric proximity correlates with semantic affinity.  Different linear combinations of dimensions may track formality, sentiment, political register, metaphoricity, and so on.  Hundreds or thousands of dimensions grant the expressive power needed to disentangle these overlapping signals, and within this latent space the $\ell_2$ norm supplies a straightforward—if blunt—measure of semantic closeness.
+
+We adopt the Euclidean metric purely as an \emph{angle of entry}: it furnishes a convenient coordinate chart, while every topological construction that follows is explicitly invariant under continuous deformation.\footnote{Cosine distance, hyperbolic metrics, or task-specific learned similarities can be substituted without altering the homotopy-type machinery.  Choice of metric influences empirical granularity—token–level nuance versus sentence- or discourse-level flow—but our \emph{topological} stance means that basins of attraction, connectedness, and rupture criteria remain intact under any continuous re-embedding of the space.}
+
+Consider a few concrete
+instances of latent semantic spaces to fix ideas and motivate the geometry
+to come.
+
+%------------------------------------------------------------
+% Illustrative spaces for the fixed-context setting
+%------------------------------------------------------------
+
+\begin{example}[Transformer Hidden States]\label{ex:transformer-space}
+Let $\mathcal{E} \;=\; \mathbb{R}^{4096}$ be the hidden-layer manifold of a
+transformer language model.  
+A single token (or token–position pair) is mapped to a vector
+$v\in\mathcal{E}$, for instance the output of the embedding layer in one
+forward pass.
+
+These vectors are \emph{pre-semantic}: they distil co-occurrence statistics
+from training data but, by themselves, make no commitment to any present
+context.  
+“Bank’’ and “apple’’ are merely distant fingerprints in the same cloudy
+cluster of points.  
+Only when we endow $\mathcal{E}$ with a notion of dynamism and field will such points be pushed
+toward the attractors that resolve
+\textsc{riverbank} versus \textsc{financial-institution}.
+\end{example}
+
+\begin{example}[Cognitive Feature Space]\label{ex:cognitive-space}
+Suppose $\mathcal{E}=\mathbb{R}^{12}$, whose axes encode coarse conceptual
+features—agency, valence, motion, negation, temporality, and so on.
+A point $v\in\mathcal{E}$ is a \emph{thought vector}: a location in a
+possibility space of concepts prior to linguistic realisation.
+“Kick’’ lies toward regions high in \textit{motion} and \textit{agency},
+whereas “hope’’ drifts toward \textit{emotion} and \textit{abstraction}.
+These vectors store latent potential like unmixed paint; they remain inert
+until the time-independent field $\FieldStatic$ begins to move them through
+the space.
+\end{example}
+
+\begin{example}[Multimodal Embedding Space]\label{ex:clip-space}
+Multimodal models such as CLIP project text and images into a shared space
+$\mathcal{E}=\mathbb{R}^{1024}$.  
+The caption vector $v_{\text{text}}\in\mathcal{E}$ for “a red apple’’ and an
+image vector $v_{\text{img}}\in\mathcal{E}$ for an actual photograph are
+static points whose proximity indicates compatibility—but not yet meaning.
+Absent flow, the geometry is silent: it whispers “these could match’’
+without deciding.  
+By introducing the fixed field $\FieldStatic$ we give the system dynamics
+that steer such vectors into the attractor that \emph{establishes} the
+caption–image pairing as a stable sense.
+\end{example}
+
+\begin{tcolorbox}[title=Visualizing Pre-Semiotic Embeddings, coltitle=black, colback=gray!3, colframe=black!50!white, sharp corners=south]
+Before a token becomes meaningful in context—before it activates in a sentence, resonates in a field, or enters the dance of inference—it exists as a high-dimensional vector: a point in semantic latent space.
+
+The plots below show raw, unactivated embeddings for three tokens:
+
+\begin{center}
+\includegraphics[width=0.9\textwidth]{images/cat_vector_lineplot.jpeg} \\
+\textit{Raw embedding vector for \texttt{"cat"}}
+\vspace{1em}
+
+\includegraphics[width=0.9\textwidth]{images/dog_vector_lineplot.jpeg} \\
+\textit{Raw embedding vector for \texttt{"dog"}}
+\vspace{1em}
+
+\includegraphics[width=0.9\textwidth]{images/scat_vector_lineplot.jpeg} \\
+\textit{Raw embedding vector for \texttt{"Schrödinger's cat"}}
+\end{center}
+
+Each line plot displays the 4096-dimensional vector corresponding to the token or phrase. These vectors are generated using the \texttt{sentence-t5-xl} model, which produces a unique position in semantic space for any given string. The $x$-axis represents dimension index; the $y$-axis shows the raw (unnormalized) magnitude in that dimension.
+
+We emphasize: this is not a visualization of a word’s spelling, sound, or phoneme. This is not a one-hot encoding of glyphs. This is an emergent {\em pre-semiotic fingerprint} -- a condensation of learned meaning from vast textual exposure. It is a site of {\em potential}, not yet contextually expressed. 
+
+
+The encoding trera these as static {\em semantic atoms} -- poised, trembling, uncollapsed.
+
+We will treat these embeddings as dynamical entities: their movement through time, under the influence of semantic fields, will be formalized in the language of homotopy, type theory, and attractor dynamics. 
+
+\end{tcolorbox}
+
+
+
+
+\begin{tcolorbox}[title=Historical Note: From Symbols to Embeddings, coltitle=black, colback=gray!3, colframe=black!50!white, sharp corners=south]
+
+The semantic embeddings we rely upon in this book—dense, distributed vectors—are a surprisingly recent innovation in computational semantics. Historically, representation in computational linguistics involved symbolic encodings (such as one-hot vectors or manually designed features). The shift to learned vector spaces marked a dramatic philosophical and methodological rupture:
+
+\begin{itemize}
+    \item \textbf{2013 (Word2Vec):} Tomas Mikolov introduced the Word2Vec algorithm at Google, producing 300-dimensional vectors by training shallow neural networks to predict contextual words. Semantic relationships emerged geometrically, allowing analogy arithmetic such as $\textit{king} - \textit{man} + \textit{woman} \approx \textit{queen}$ \cite{mikolov2013efficient}.
+
+    \item \textbf{2014 (GloVe):} Pennington et al. from Stanford introduced GloVe embeddings, capturing semantic meaning through word-word co-occurrence ratios. These embeddings improved interpretability slightly, although individual dimensions remained elusive to direct semantic interpretation \cite{pennington2014glove}.
+
+    \item \textbf{2018 (Transformers and BERT):} Vaswani et al. introduced Transformers, which became foundational for contemporary large language models \cite{vaswani2017attention}. Models such as BERT contextualized embeddings, enabling words like \texttt{"cat"} to shift semantically depending on sentence context. Attention-head analysis and neuron-level interpretability (Clark et al. \cite{clark2019does}, Vig et al. \cite{vig2019visualizing}) revealed limited interpretability of embedding dimensions but rich contextual information in attention structures.
+\end{itemize}
+
+Critically, these vector embeddings are not human-designed ontological features; they are emergent from optimization. Numerous interpretability efforts have sought to identify distinct meanings within embedding dimensions. Attention-head analyses (Clark et al., 2019; Vig et al., 2019) initially suggested linguistic roles for individual transformer components, while probing classifiers attempted to decode syntactic and semantic properties from embeddings. Neuron-level studies, such as OpenAI's Circuits (Olah et al., 2017) and Anthropic’s Interpretability in the Wild (Wang et al., 2022), pursued mechanistic interpretations by isolating neurons responsive to specific features. 
+
+However, findings consistently highlight limitations due to polysemantic neurons -- neurons encoding multiple entangled features -- and widespread distribution of meanings across dimensions. Embedding dimensions do not actually neatly correspond to single, interpretable concepts. Yet sense is present, somehow, emergent from the embeddings in these dimensions across time. We will reflect that emergent properties are indeed shaped by model architecture, training data distribution, and loss-driven optimization. Embeddings represent phenomenological and dynamic structures, their significance residing in activation patterns and network-level behaviors rather than isolated semantic units. 
+
+In this sense, embeddings:
+\begin{enumerate}
+    \item Are \textbf{not handcrafted, ``tagged'' metadata meanings}; they emerge organically from optimization pressure.
+    \item When put under the lens of ontological sense, \textbf{trajectories} through a semantic field, rather than fixed addresses.
+    \item Undergo phenomena such as \textbf{rupture}, \textbf{drift}, and \textbf{healing}, concepts formally explored later in this volume.
+\end{enumerate}
+
+Thus, contemporary embeddings represent not a symbolic encoding but a phenomenological medium of meaning—precisely the subject of our Dynamic Attractor Calculus exploration.
+
+\end{tcolorbox}
+
+
+For the rest of our work, we shall fix canonical definitions of two foundational terms: \emph{token} and \emph{sign}. These provide the minimal semiotic building blocks from which our dynamical semantics will unfold. 
+
+\begin{definition}[Token]
+A \textbf{token} is a discrete, human- or model-recognisable unit of symbolic form -- typically a word, subword, or character string -- that has been extracted or segmented from an utterance or text by a predefined process of tokenisation. 
+
+In the case of large language models (LLMs), a token $t$ is an element of some finite vocabulary $V$, always associated with an embedding $v = \mathrm{emb}(t) \in \mathbb{R}^d$.
+\end{definition}
+
+
+\begin{definition}[Sign]
+A \textbf{sign} is a vector $v \in \mathcal{E} = \mathbb{R}^d$ corresponding to an embedded token. It represents the \emph{pre-semantic} state of a symbolic unit: a point of potential meaning situated within latent semantic space.
+
+We consider $v$ a sign when it is poised to participate in a dynamical semantic trajectory -- when it may be acted upon by a semantic field $\FieldStatic$ that gives rise to flow, stabilisation, rupture, or healing.
+\end{definition}
+
+This pairing anchors our treatment of linguistic symbols as dynamic entities. The token is a discrete symbolic form; the sign is its embedded manifestation in the latent manifold. Signs are not fixed meanings, but vectorial participants in evolving semantic fields.
+
+Throughout the remainder of this book, when we refer to a \emph{sign}, we mean precisely such a vector: an activated, context-sensitive, geometrically situated site of potential meaning. Its associated tokens and their vocabularies could come from anywhere, but in all our examples we will be assuming a $V$ based on the English language as typically tokenised in contemporary transformer models. This is the unit upon which our fields, attractors, and transformations will act.
+
+
+
+
+%============================================================
+\subsection{Semantic Fields}
+\label{sec:vector-field}
+%============================================================
+Signs are linguistic tokens, embedded as points in a high-dimensional semantic space. But signs have no meaning unless they are part of a narrative, a chain of thought, a conversation, a discourse, a theory. 
+These things are dynamic. Meaning arises from signs in motion. How does a discourse evolve? How does a chain of thought make {\em sense}? How does a book's narrative, poetic, rhetorical or logical, cohere?  And what determines the ``right'' next word, the next thought, the next semantically {\em coherent} continuation?
+
+
+To understand how semantic meaning evolves we must equip our static semantic manifold \( \mathcal{S} \) with a structure that captures directionality: that is, a way of specifying how a term, idea, or interpretive state might tend to flow or develop from any given point within semantic space. This structure is provided by a \emph{vector field}.
+
+Intuitively, a field tells us the "direction of change" for each possible state of meaning. It determines which way an interpretation is inclined to shift, even before we specify a trajectory through semantic space. 
+
+
+From within the engine room of LLM AI, we will see that these fields arise implicitly through its transformer dynamics architecture: the attention and feedforward mechanisms steer token sequences through the embedding space. The resulting drift is what we here model abstractly as a flow field. We'll keep the intuition materially verified in the subsequent section, where we will show exactly what these fields are in an LLM.
+
+
+\subsubsection*{Tangent Spaces in Semantic Geometry}
+
+To understand how a semantic state can evolve—or how a token embedding might drift—within our semantic manifold, we need to formalize what it means to describe a direction of motion from a given point. In this system, “direction” is not a vague geometric intuition but a precise, computable entity: a linear operator that can act on scalar-valued semantic functions. This is the role of the \emph{tangent space}.
+
+We begin by describing what kinds of functions live on our space.
+
+\paragraph{Smooth Functions as Observables.}  
+Let \( \mathcal{E} \subseteq \mathbb{R}^n \) be the space in which our token embeddings live. A \emph{smooth scalar function} on \( \mathcal{E} \) is a real-valued function
+\[
+f : \mathcal{E} \to \mathbb{R}
+\]
+that is infinitely differentiable. These functions form the set \( C^\infty(\mathcal{E}) \), and we interpret them as \emph{semantic observables}: tests or probes that evaluate some conceptual property of a token-vector.
+
+For example, such a function might assign:
+\begin{itemize}
+    \item \( f(p) = \) “How much this token relates to ‘trust’”
+    \item \( f(q) = \) “How funny is this token”
+    \item \( f(r) = \) “How closely this token aligns with the prompt”
+\end{itemize}
+Each of these would be a different function \( f \), taking a point \( p \in \mathcal{E} \) and producing a scalar signal. This is how we encode meaning as real-valued feedback in the system.
+
+\begin{definition}[Tangent Space]
+Let \( \mathcal{E} \) be a smooth manifold and \( p \in \mathcal{E} \) a point. The \emph{tangent space} at \( p \), denoted \( T_p\mathcal{E} \), is the set of all linear maps
+\[
+v : C^\infty(\mathcal{E}) \to \mathbb{R}
+\]
+that satisfy the \textbf{Leibniz rule}:
+\[
+v(fg) = v(f)\cdot g(p) + f(p)\cdot v(g)
+\]
+for all \( f, g \in C^\infty(\mathcal{E}) \).
+\end{definition}
+
+Each element \( v \in T_p\mathcal{E} \) is called a \emph{tangent vector at \( p \)}. Rather than visualizing this as a little arrow in space, we treat \( v \) as a \emph{semantic differential probe}: a device that takes in any smooth function \( f \) and tells us how quickly \( f \) is increasing if we were to nudge the point \( p \) slightly in direction \( v \). This operator embodies the concept of \emph{directional derivative}.
+
+\begin{example}
+Let \( f : \mathcal{E} \to \mathbb{R} \) be defined as \( f(x, y) = x^2 + y \), and consider a point \( p = (1, 2) \in \mathbb{R}^2 \). Define a vector \( v \in T_p\mathcal{E} \) by its action on smooth functions:
+\[
+v = \frac{\partial}{\partial x} + 2\frac{\partial}{\partial y}
+\]
+Then the value of \( v(f) \) is computed as:
+\[
+v(f) = \frac{\partial f}{\partial x}(p) \cdot 1 + \frac{\partial f}{\partial y}(p) \cdot 2
+= 2 \cdot 1 + 1 \cdot 2 = 4
+\]
+So \( v(f) = 4 \): this means that if we follow the direction described by \( v \), the scalar probe \( f \) increases at rate 4 from point \( p \).
+\end{example}
+
+In this formulation, the directional derivative \( v(f) \) is not a direction itself—it is a \emph{measurement} of how the function \( f \) changes in the direction given by \( v \). The direction remains encoded in \( v \); the scalar \( v(f) \) is what you observe when you test \( f \) along that direction.
+
+In our semantic model, this is precisely how we interpret semantic evolution: by attaching a direction \( v \in T_p\mathcal{E} \) to each token-vector \( p \), we specify both the semantic drift and how it interacts with conceptual observables.
+
+In the next section, we formalize how a \emph{field} assigns such tangent vectors to every point in the space, producing global flow.
+
+\paragraph{Coordinate Representation of Tangent Vectors.}  
+Since our semantic space \( \mathcal{E} \subseteq \mathbb{R}^n \), each point \( p \in \mathcal{E} \) can be represented as an \( n \)-tuple of real numbers:
+\[
+p = (p^1, p^2, \dots, p^n)
+\]
+This might be the embedding of a token like \texttt{``dog''}—a vector in latent space whose position encodes learned co-occurrence statistics or other representational features.
+
+To describe tangent vectors at \( p \), we first introduce the coordinate functions \( x^1, \dots, x^n \), which extract the components of any point:
+\[
+x^i(p) = p^i
+\]
+These functions form a natural local basis for scalar observables: they are the smoothest and most immediate probes available in the space.
+
+Now, any tangent vector \( v \in T_p\mathcal{E} \) can be written in the following form:
+\[
+v = \sum_{i=1}^n v^i \frac{\partial}{\partial x^i}\Big|_p
+\]
+Here:
+\begin{itemize}
+    \item Each \( \frac{\partial}{\partial x^i}\Big|_p \) is the directional derivative operator that evaluates how any smooth function \( f \) changes when we move infinitesimally in the \( x^i \) coordinate direction at the point \( p \).
+    \item The real numbers \( v^i \in \mathbb{R} \) are the components of the vector \( v \) in each coordinate direction. They quantify how much influence \( v \) has in each dimension.
+\end{itemize}
+
+This expression is simply the standard "arrow" form of a vector in \( \mathbb{R}^n \), but it now comes with a precise meaning: this is a machine that acts on functions, producing directional derivatives. It is the canonical representation of a tangent vector at \( p \)—both as a direction of motion and as an operator that probes how observables shift under semantic drift.
+
+
+
+
+
+\paragraph{Conceptual Summary.}  
+The tangent space \( T_p\mathcal{E} \) at a point \( p \in \mathcal{E} \) captures all possible infinitesimal changes we could make to the token or semantic state at \( p \). Each tangent vector \( v \in T_p\mathcal{E} \) is a first-order differential probe: a rule for how to shift the point \( p \) slightly, and a device for measuring how scalar observables would respond to that shift.
+
+These vectors do not represent semantic content in themselves. Rather, they represent possible semantic \emph{moves}—the ways in which meaning might begin to evolve from the current configuration. This is how we model the logic of interpretation: not as fixed meaning but as motion through latent semantic space, nudged by internal or contextual forces.
+
+\paragraph{From Local Probes to Global Flow: The Tangent Bundle.}  
+So far we have been looking locally: given a point \( p \), we described the space of all linear directional probes \( v \in T_p\mathcal{E} \) at that point. But to understand discourse, narrative, or inference in its full recursive development, we must describe \emph{how direction evolves across the whole space}—not just at one point.
+
+This leads us to the construction of the \emph{tangent bundle}, which systematically collects all the tangent spaces across the manifold.
+
+\begin{definition}[Tangent Bundle]
+Let \( \mathcal{E} \) be a smooth manifold. The \textbf{tangent bundle} of \( \mathcal{E} \), denoted \( T\mathcal{E} \), is defined as:
+\[
+T\mathcal{E} \coloneqq \bigsqcup_{p \in \mathcal{E}} T_p\mathcal{E}
+\]
+That is, each element of the tangent bundle is a pair \( (p, v) \), where \( p \in \mathcal{E} \) and \( v \in T_p\mathcal{E} \). The bundle organizes the possible directions of motion available at every point in the space.
+\end{definition}
+
+\paragraph{Semantic Fields as Global Interpretive Drift.}  
+Having defined the structure of directions available at each point, we can now define a \emph{field} as a rule that assigns a tangent vector to every semantic state. This gives us a way to model global interpretive pressure: a system-wide rule describing how meaning is inclined to move at every point in latent space.
+
+\begin{definition}[Field on a Semantic Manifold]
+A \textbf{field} on \( \mathcal{E} \) is a smooth function
+\[
+\FieldStatic : \mathcal{E} \to T\mathcal{E}
+\]
+such that \( \pi \circ \FieldStatic = \mathrm{id}_{\mathcal{E}} \), where \( \pi : T\mathcal{E} \to \mathcal{E} \) is the canonical projection \( \pi(p, v) = p \).
+\end{definition}
+
+In other words, for every token-vector \( p \), the field assigns a direction \( \FieldStatic(p) \in T_p\mathcal{E} \) that tells us how semantic interpretation is inclined to evolve from that point. The field functions both as an interpretive drift mechanism and as a differential operator: it can act on any scalar function \( f \in C^\infty(\mathcal{E}) \) to report how \( f \) would change under the flow induced by the field.
+
+This prepares us to define trajectories and dynamics: the paths that signs follow through latent space when carried by the field over time.
+
+
+\paragraph{Interpretive Fields as Engines of Inference.}  
+A field \( \FieldStatic \) is not merely a map from points to vectors—it is the core semantic engine that generates interpretation. At each point \( p \in \mathcal{E} \), the field \( \FieldStatic(p) \in T_p\mathcal{E} \) provides both:
+\begin{itemize}
+    \item a \emph{direction of motion}—an \( n \)-tuple telling us how the token embedding at \( p \) is inclined to evolve, and
+    \item a \emph{differential probe}—a way to test how any scalar-valued semantic function \( f \in C^\infty(\mathcal{E}) \) would change if we followed that direction.
+\end{itemize}
+
+We earlier called this dual role the \emph{direction–meaning–probe structure} of tangent vectors. It captures the idea that:
+\begin{quote}
+    A tangent vector \( v \in T_p\mathcal{E} \) is both a direction to move in, and a differential operator that reports how meaning behaves under that motion.
+\end{quote}
+
+A field \( \FieldStatic \) then assigns such a structure to every semantic point. It is a global instruction set that tells you, for each token or sign \( p \), how meaning should develop next—not statically, but recursively. This is how semantic inference becomes temporal: the field is the rule for unfolding.
+
+\begin{definition}[Field in Coordinates]
+In local coordinates \( (x^1, \dots, x^n) \), the field is given by:
+\[
+\FieldStatic(p) = \sum_{i=1}^n F^i(p) \frac{\partial}{\partial x^i}\Big|_p
+\]
+Here, each \( F^i : \mathcal{E} \to \mathbb{R} \) is a smooth function describing the \( i \)-th component of the semantic push at point \( p \). These components quantify the interpretive bias toward motion in each latent dimension.
+\end{definition}
+
+Thus, the field is both a vector-valued function and an operator-valued function. It can be used to evolve points forward in time, or to interrogate how scalar semantic functions respond under interpretive drift.
+
+This prepares us to define the notion of a \emph{trajectory}: a semantic path through latent space traced by the field’s recursive application.
+
+
+\paragraph{From Tokens to Fields.}  
+Let us now return to our core setup. Each \emph{token} is a symbolic form—something like \texttt{``dog''} or \texttt{``freedom''}. Once embedded by a language model, a token becomes a \emph{sign}: a point \( p \in \mathcal{E} \subseteq \mathbb{R}^d \). This sign is a high-dimensional vector—geometrically located, but semantically inert on its own.
+
+We interpret \( \mathcal{E} \), the semantic manifold, as the subspace of latent space populated by these sign vectors. Each point in \( \mathcal{E} \) is a candidate site of interpretation. But on its own, the geometry is silent. A token-vector \( p \) knows nothing of what to mean next. It requires an additional structure to animate its semantic unfolding.
+
+This is the role of a \emph{semantic field} \( \FieldStatic \). The field provides a first-order instruction at every point \( p \): a tangent vector \( \FieldStatic(p) \in T_p\mathcal{E} \) that tells us how interpretation is inclined to proceed from \( p \). 
+
+Crucially, this field serves two purposes simultaneously:
+\begin{itemize}
+    \item It gives a \textbf{directional suggestion}—a concrete vector specifying how the sign might evolve in latent space.
+    \item It acts as a \textbf{semantic differential operator}—a probe that lets us ask how any scalar function \( f \in C^\infty(\mathcal{E}) \), such as "trustiness" or "concreteness", will change under that evolution.
+\end{itemize}
+
+This dual structure -- a direction–meaning–probe design pattern -- is what lets a field serve as a true engine of a sign's interpretation. Without the field, a sign is merely a static data point. With it, the sign becomes active: it moves, changes, and participates in recursive semantic inference.
+
+
+
+\begin{example}[Point, Field, and Semantic Drift]
+Let our semantic space be three-dimensional. Suppose we embed the tokens \texttt{"dog"} and \texttt{"puppy"} as follows:
+\[
+\vec{v}_{\texttt{dog}} = (1.00,\; 1.00,\; 0.00), 
+\quad
+\vec{v}_{\texttt{puppy}} = (1.10,\; 1.00,\; 0.05).
+\]
+Their Euclidean distance is:
+\[
+\lVert \vec{v}_{\texttt{dog}} - \vec{v}_{\texttt{puppy}} \rVert_{2}
+= \sqrt{(0.10)^2 + (0.00)^2 + (0.05)^2}
+\approx 0.11
+\]
+which suggests high semantic similarity.
+
+Now suppose the semantic field assigns at point \( \vec{v}_{\texttt{dog}} \) the vector:
+\[
+\FieldStatic(\vec{v}_{\texttt{dog}}) = (0.10,\; 0.00,\; 0.05)
+\]
+This is a tangent vector pointing directly toward \texttt{"puppy"}. That is, the field's local “semantic push” moves the sign for \texttt{"dog"} into the vicinity of \texttt{"puppy"}.
+\end{example}
+
+
+We are almost ready to interpret this motion as a dynamic inference step: the field encodes a pressure to interpret the current sign in a more specific, more contextually appropriate way. It is not that \texttt{"dog"} \emph{is} \texttt{"puppy"}, but that the trajectory induced by the field flows in that direction.
+
+If we apply the field's choice of vectors recursively -- evolving an initial point forward step by step -- we trace out a semantic trajectory, a path of interpretation that might eventually stabilize (e.g., in a specific referent or discourse role), drift (e.g., into metaphor or generality), or rupture (as defined later).
+
+This is the foundation of our view of inference: it is not symbolic replacement, but recursive semantic drift under the guidance of a differential field.
+We are almost ready to formalise this intuition. But not yet. First a brief discussion on well-behavedness constraints. 
+
+
+\subsubsection*{Well-Posed Inference and Semantic Stability}
+
+In order to model recursive semantic inference as a flow through latent space, we must ensure that our field \( \FieldStatic \) has certain regularity properties. The field provides a direction at every point—but if this direction is noisy, discontinuous, or ill-behaved, then trajectories may cease to exist, or may fail to be unique. 
+
+To ensure that interpretation behaves in a consistent and computable way, we impose conditions that guarantee well-posedness. Specifically, we want every initial sign (or token vector) to generate a unique semantic trajectory when recursively evolved under the field. This is analogous to ensuring that each interpretive starting point leads to a coherent unfolding of sense.
+
+\begin{definition}[Well-Behaved Field]\label{def:well-behaved}
+The field \(\FieldStatic\) is \emph{well-behaved} if it is
+\(\mathcal{C}^1\) and \emph{globally Lipschitz}:
+there exists \(L>0\) such that
+\[
+\|\FieldStatic(v)-\FieldStatic(w)\|\le L\,\|v-w\|
+\]
+for all \(v,w\in\mathcal{E}\).
+Under this condition, each initial point \(v_0\) admits a unique
+trajectory \(x(t)\) solving \(\dot{x}(t)=\FieldStatic\bigl(x(t)\bigr)\).
+\end{definition}
+
+This ensures that semantic drift is not chaotic at the outset: trajectories evolve smoothly, and interpretive paths remain stable. We refer to such fields as "well-behaved" because they allow inference to unfold predictably. Fields that violate this—discontinuous, noisy, or ill-conditioned ones—will be addressed later, as models of rupture and destabilisation.
+
+\begin{definition}[Conservative Field]\label{def:conservative-field}
+A well-behaved field \(\FieldStatic\) is \emph{conservative} when there exists a
+smooth \textbf{semantic potential}
+\[
+\PotentialStatic : \mathcal{E} \to \mathbb{R}
+\]
+such that
+\[
+\FieldStatic = -\nabla \PotentialStatic
+\]
+\end{definition}
+
+In this setting, the semantic field is fully determined by a single scalar function \( \PotentialStatic \), which we interpret as a global observable: a score that encodes semantic tension or unresolved meaning. The field points in the direction of steepest descent—meaning flows toward lower potential, gradually resolving toward coherence.
+
+\begin{theorem}[Lyapunov Stability]\label{thm:stability}
+Let \(\FieldStatic = -\nabla \PotentialStatic\), and consider the flow
+\(\dot{x}(t) = \FieldStatic(x(t))\).
+\begin{enumerate}
+  \item Any strict local minimum \(v^\star\) of \( \PotentialStatic \) is an
+        \emph{asymptotically stable equilibrium} of the flow.
+  \item Along every trajectory \(x(t)\), the potential strictly decreases:
+        \[
+        \frac{\mathrm{d}}{\mathrm{d}t}\,
+        \PotentialStatic(x(t))
+        = - \left\|\nabla \PotentialStatic(x(t))\right\|^2
+        \le 0
+        \]
+        So \( \PotentialStatic \) is a strict Lyapunov function.
+  \item Conversely, any asymptotically stable equilibrium of the gradient
+        flow must be a local minimum of \( \PotentialStatic \).
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}[Sketch]
+Apply the chain rule to obtain (2). Since the gradient is squared with a negative sign, the potential function always decreases. This implies (1). Standard gradient flow theory gives (3).
+\end{proof}
+
+These results guarantee that under a conservative field, interpretation naturally flows toward local minima of the potential—sites where semantic resolution stabilises. In the dynamical language of this book, these minima will correspond to \emph{types}, attractor points where meaning coheres.
+
+\subsubsection*{Semantic Trajectories as Recursive Interpretation}
+
+Once a field \( \FieldStatic : \mathcal{E} \to T\mathcal{E} \) is defined, it becomes possible to model the dynamic evolution of meaning through time. Each point \( p \in \mathcal{E} \), representing a sign or token-vector, receives a local semantic push \( \FieldStatic(p) \in T_p\mathcal{E} \). A single application of this push yields an infinitesimal direction of interpretive motion. But recursive application—step-by-step semantic drift—produces something richer: a continuous trajectory through semantic space.
+
+This idea reflects the dynamics of inference in both machine and human language use. A language model, when generating text, updates the semantic state recursively: each token builds on the one before. Likewise, human interpretation proceeds iteratively: unfolding a concept, recontextualizing a word, resolving ambiguity over time. These are not discrete logical jumps but trajectories—semantic motions that accumulate coherence.
+
+We capture this formally as follows.
+
+\begin{definition}[Trajectory]
+A \textbf{trajectory} through semantic space is a smooth curve
+\[
+a(t) : \mathbb{R} \to \mathcal{E}
+\]
+such that its velocity at each time \( t \in \mathbb{R} \) is given by the field:
+\[
+\dot{a}(t) = \FieldStatic(a(t))
+\]
+\end{definition}
+
+The function \( a(t) \) traces a path through the space of signs. At each point along the path, the field dictates the direction of motion. This is how inference appears in our framework: not as rule-based rewriting, but as continuous motion under the influence of semantic pressure.
+
+A trajectory is thus the enacted form of semantic recursion. It encodes how a token, through repeated reinterpretation or contextual elaboration, shifts meaningfully over time. 
+\begin{example}[Lexical Drift in a Conceptual Space]
+Let \( \mathcal{E} \subset \mathbb{R}^2 \) be a two-dimensional toy semantic space, where \( x \) and \( y \) represent continuous lexical attributes—such as \texttt{denotation} and \texttt{connotation}. Define the field:
+\[
+\FieldStatic(x, y) = (-y, x)
+\]
+This assigns to each point a perpendicular vector, inducing a continuous counterclockwise rotation.
+
+Consider a trajectory defined by:
+\[
+a(t) = (\cos t, \sin t)
+\quad \text{so that} \quad
+\dot{a}(t) = (-\sin t, \cos t) = \FieldStatic(a(t))
+\]
+This curve satisfies the trajectory condition, and traces a circular path around the origin.
+
+We can interpret this flow as modeling a stable but evolving lexical term—such as the word “liberal.” Over time, its connotative framing shifts within a cultural or political discourse, even as its referential structure remains tethered. The field describes this drift explicitly, and the trajectory encodes its unfolding.
+\end{example}
+
+We can then examine how such trajectories behave -- whether they 
+\begin{itemize}
+\item stabilize into coherent attractor regions, 
+\item veer off into incoherence, or perhaps even 
+\item rupture into new attractors that then potentially fold back through some kind of resolution path. 
+\end{itemize}
+All these possible examinations become possible, beginning with the theory we have set down. With profound implications for our understanding of meaning. 
+
+Let's consider stabilization first.
+
+
+%============================================================
+\section{Attractors, Types, and Terms}
+\label{sec:types-and-terms}
+%============================================================
+
+We now begin to look beyond local directional pressure—the movement of meaning across signs in context—and toward the global semantic structures that emerge from repeated flow. These structures—stable regions in which signs settle and meaning stabilizes—form the backbone of our dynamic interpretation of type theory.
+
+The key intuition is this:
+
+\begin{quote}
+\emph{A sign becomes a term when it stabilizes; a type is the basin into which many such terms fall.}
+\end{quote}
+
+Where classical type theory defines types and terms through syntax and proof rules, we define them through dynamical behaviour. In our framework, both types and terms emerge from recursive interpretive flow through semantic space \(\mathcal{E}\).
+
+\begin{definition}[Stabilisation]\label{def:stabilisation}
+A point \( v \in \mathcal{E} \) is said to be \textbf{stable} for the fixed semantic field \(\FieldStatic\) if:
+\[
+\bigl\| \GradPotential{}(v) \bigr\| < \varepsilon
+\quad \text{and} \quad
+\lambda_{\min}\bigl(\nabla^2 \PotentialStatic(v)\bigr) > \delta
+\]
+for some chosen thresholds \( \varepsilon, \delta > 0 \).
+\end{definition}
+
+A stable point \( v \in \mathcal{E} \) is one where semantic motion slows: the field \(\FieldStatic\) flattens, and the local gradient of the potential becomes small. These are points where recursive interpretation converges—i.e., the meaning of a token stabilizes under repeated application of the semantic field. Think of this as a kind of \emph{semantic resolution}: a token-vector \( v \) ceases to drift and comes to rest in an interpretive attractor.
+
+The field \(\FieldStatic\) acts like a semantic climate. Its tangent bundles dictate the local direction of meaning: they tell us how contextually the sign should move. \emph{Inference}, in this setting, becomes precisely the repeated application of the field: the wind of context shifting the sign to a new location, which is then evaluated anew. A sign \emph{becomes} over time, inasmuch as it follows a trajectory: a path carved through semantic space, recursively updated by the vector field that animates it—each iteration a mark of inference-time.
+
+Within this semantic climate, we are led to a central slogan of the New Logic of Becoming:
+
+\begin{quote}
+\textbf{Slogan.} \emph{Types are attractors. Terms are trajectories that stabilize in them.}
+\end{quote}
+
+In traditional type theory, types are propositions and terms are logical proofs that constructively validate those propositions. In our setting, a \textbf{type} is defined as a stable basin of the semantic potential \(\PotentialStatic\): a region in which semantic flow leads to convergence. A \textbf{term} is the endpoint of a trajectory—a stabilized sign that has found its place, meaning, and identity within the field.
+
+Inference, then, is not the manipulation of symbolic formulas. It is the recursive traversal of a vector field—semantic motion under pressure. A sign is pushed, pulled, adjusted, reinterpreted. And when the dust settles, what remains is a term of a type.
+
+In what follows, we will formalise the notion of attractors and their basins, show how types arise as emergent structures in \(\mathcal{E}\), and specify the conditions under which a semantic trajectory stabilizes to produce a term.
+
+
+%------------------------------------------------------------
+\subsection*{Attractors and Basins}
+%------------------------------------------------------------
+
+Once we understand that meaning unfolds as motion through a latent semantic space, we can begin to identify where that motion \emph{stops}. These stable resting points—and the regions that flow toward them—form the semantic analogue of types and terms in classical logic.
+
+\begin{definition}[Equilibrium and Attractor]\label{def:equilibrium}
+Let \(\FieldStatic : \mathcal{E} \to T\mathcal{E}\) be a fixed, well-behaved semantic field. A point \( v^\star \in \mathcal{E} \) is an \textbf{equilibrium point} if the field vanishes there:
+\[
+\FieldStatic(v^\star) = 0.
+\]
+It is an \textbf{attractor} when the potential function \(\PotentialStatic\) is locally convex at that point:
+\[
+\nabla^2 \! \PotentialStatic(v^\star) > 0.
+\]
+That is, \(v^\star\) lies at the bottom of a semantic valley, where recursive interpretation comes to rest.
+\end{definition}
+
+\begin{definition}[Basin of Attraction]\label{def:basin}
+Given an attractor \(v^\star\), the \textbf{basin of attraction} is the set of all semantic states that evolve toward it:
+\[
+\mathcal{B}(v^\star)
+\;\coloneqq\;
+\bigl\{\, v_0 \in \mathcal{E} \mid \lim_{t \to \infty} x_{v_0}(t) = v^\star \,\bigr\},
+\]
+where \(x_{v_0}(t)\) is the trajectory solving \(\dot{x}(t) = \FieldStatic(x(t))\) with initial condition \(x(0) = v_0\).
+\end{definition}
+
+These definitions are entirely \emph{field-relative}: the attractor and its basin are determined by the shape of the semantic field \(\FieldStatic\), not by any external data or time-dependent variation.
+
+\vspace{1em}
+%------------------------------------------------------------
+\subsection*{Types as Attractors}
+%------------------------------------------------------------
+
+In our dynamic semantics, a \textbf{type} is just a basin of attraction: a region of latent space in which semantic trajectories tend to stabilize.
+
+\begin{definition}[Type]\label{def:type}
+Let \(v^\star\) be an attractor of \(\FieldStatic\). Then the set
+\[
+A \;\coloneqq\; \mathcal{B}(v^\star) \subseteq \mathcal{E}
+\]
+is a \textbf{type}. By convention, we write
+\[
+A : \TypeStatic
+\]
+to indicate that \(A\) belongs to the universe of (static) types.
+\end{definition}
+
+Intuitively, a type is the semantic neighbourhood that surrounds a fixed interpretation. It is a basin of meaning: a region where signs, under recursive drift, settle into coherence.
+
+\vspace{1em}
+%------------------------------------------------------------
+\subsection*{Terms and Inhabitation}
+%------------------------------------------------------------
+
+If a type is a basin, then a \emph{term} is a point that lands in it—via interpretation.
+
+\begin{definition}[Term]\label{def:term}
+A \textbf{term} is a semantic value \(a \in \mathcal{E}\) obtained as the limit of a trajectory:
+\[
+a \;\coloneqq\; \lim_{t \to \infty} x_{v_0}(t)
+\]
+for some initial sign \(v_0 \in \mathcal{E}\), where \(x_{v_0}(t)\) solves the flow equation \(\dot{x} = \FieldStatic(x)\).
+
+If the limit exists and lies in a type \(A = \mathcal{B}(v^\star)\), we write
+\[
+a : A
+\]
+to indicate that \(a\) \textbf{inhabits} the type \(A\).
+\end{definition}
+
+This is our reformulated judgment of typing: \(a : A\) asserts that \(a\) is the stabilized output of semantic recursion, beginning at some initial sign and ending in the basin of meaning defined by \(A\).
+
+\begin{example}[Textual Artefact Basin]\label{ex:book-basin}
+Suppose our semantic field \(\FieldStatic\) defines a stable attractor around the concept of “textual artefact.” Let this attractor’s basin include embeddings for tokens such as \texttt{``book''}, \texttt{``scroll''}, and \texttt{``tome''}.
+
+During inference, a sign vector \(v_0 = \vec{x}_{\texttt{book}}\) enters this basin. The trajectory
+\[
+x_{v_0}(t) \rightsquigarrow \vec{x}_{\texttt{book}} = a
+\]
+converges to the attractor, and we judge
+\[
+a : A
+\]
+where \(A = \mathcal{B}(\vec{x}_{\texttt{book}})\) is the attractor-type for textual artefacts.
+\end{example}
+
+\begin{remark}[Why Well-Behavedness Matters]
+The Lipschitz condition on \(\FieldStatic\) (see Definition~\ref{def:well-behaved}) guarantees that every initial point \(v_0\) yields a \emph{unique} trajectory \(x_{v_0}(t)\). This ensures that the typing judgment \(a : A\) is not ambiguous—semantic evolution is deterministic under \(\FieldStatic\). 
+
+Fields without this property may exhibit shocks, bifurcations, or ambiguous interpretations and cannot yet be comprehended in the formalism we've provided thus far, apart from as a divergence of a sign's meaning into incoherence. 
+
+Which is acceptable if we wish to study meaning under one climate. But as we know from carefully reflecting on how we think and speak and liveas human intelligences, there is probably more to the story of ``incoherence'' than just that. And from an AI practice perspective, there's nothing wrong with a bit of incoherence sometimes -- not every hallucintion in a system is undesirable, and sometimes, for creative or gaming based generative AIs, we'd desire radical tonal shifts in an AI's response to a prompt cycle.
+\end{remark}
+
+%============================================================
+%============================================================
+\section{Fields in LLMs: An Interpretive Example}
+\label{sec:transformer-example}
+%============================================================
+
+The theory developed so far may appear abstract or metaphoric. But what we are presenting is a direct attempt to formalise what actually happens inside transformer-based language models. That was the origin of our work, and while we feel the structures do also relate to broader aspects of truth and generation, these relationships together with our interrogation of AI themselves resolve themselves in Part 4 of the book in post-human implications that are pretty profound.
+
+We’ve built up a theory in which meaning arises from motion: each sign, embedded as a vector in latent semantic space, drifts under the influence of a field \(\FieldStatic\), settling into attractor basins that give rise to semantic coherence. 
+
+We believe this DAC framework that can explain and house and measure {\em both} the low-level generative architecture and higher-level emergent prompt-response cycles of sign manipulation that LLMs perform -- with resultant meaning and inference that are apparent to a human working with the LLM.
+
+Zooming in, with the lens of DAC, we can actually house and measure and reason about three different interleaved levels of AI granularity, from the micro architectural to the coarse grained textual and conversation (and as we zoom out we get investigations that overlap necessarily with understanding how humans think and reason and create). 
+
+
+We show how our differential geometry of meaning finds concrete embodiment in the architecture of transformer-based LLMs. While this is only a sketch, it will motivate the deeper semantic correspondence we establish formally in later chapters.
+
+\paragraph{Interpretive Frame.}
+We are currently defining everything under a fixed-field assumption: the semantic field \(\FieldStatic : \mathcal{E} \to T\mathcal{E}\) does not evolve during interpretation. 
+
+This corresponds to a single invocation of an LLM -- where, once the prompt has been embedded and the model conditioned, the internal geometry guiding generation remains unchanged. That is, the field is “frozen” for the duration of one output pass. Within this limited setting, we can still study how signs evolve under recursive application of the field, stabilising into attractors that we interpret as semantic types. 
+
+In reality, context does shift across a conversation, a session, or a finetune—these are changes to the field itself. We call this slower deformation \emph{climate time} \(\tau\), and we defer its treatment to the next section, where we introduce rupture, drift, and healing. For now, we focus on the moment-to-moment inference within a single field -- where trajectories may still drift, but the interpretive forces stay constant.
+
+
+
+
+
+
+
+
+This section initiates a concrete bridge between DAC and the internal operation of large language models (LLMs). We demonstrate that the fixed-field model of DAC${}_0$ is not just a theoretical construct—it is already realised within the mechanics of a single inference pass in transformer architectures. The field \(\FieldStatic\) corresponds to the interpretive geometry induced by a frozen prompt and fixed model parameters, over which token vectors evolve and stabilise into semantic judgements.
+
+But this is only the beginning. Our theory aligns with LLMs across multiple timescales and modalities:
+\begin{itemize}
+    \item At the \emph{layer level}, individual attention and feedforward operations define discrete approximations to vector fields over latent space. These shape the microdynamics of token interpretation.
+    \item At the \emph{sequence level}, trajectories of signs through hidden layers produce stable outputs—terms in attractor types—that we interpret as coherent continuations.
+    \item At the \emph{session level}, changes in prompt, discourse history, or model finetuning deform the field itself—transforming attractors, splitting types, and initiating rupture or healing.
+\end{itemize}
+
+In each case, DAC offers not a metaphor, but a mathematics: a field–trajectory–stabilisation formalism that gives structure to the emergence of meaning in generative models. What follows, then, is not just an illustrative example, but a laboratory for validating DAC in practice—and a prelude to the full soundness and completeness results we will present later.
+but it is not merely philosophical. It is a direct attempt to formalise, with precision and generality, what actually happens inside transformer-based language models. In particular, the Dynamic Attractor Calculus (DAC) provides a framework in which both token-level processing and higher-order interpretation emerge from the same geometric machinery: signs are vectors, fields are semantic forces, and types are attractor basins toward which meaning stabilises.
+
+
+
+%------------------------------------------------------------
+\subsection*{Decoder Semantics as Field Flow}
+%------------------------------------------------------------
+
+Let \(\mathcal{E} = \mathbb{R}^{4096}\) denote the latent semantic space formed by the final hidden states of a transformer decoder—say, the last layer of GPT-3 or GPT-4. After conditioning on its prompt, the model generates a hidden state vector \(v_0 \in \mathcal{E}\) representing its guess for the next token.
+
+This vector \(v_0\) is not a static symbolic value. It is a site of compressed semantic potential—a learned geometric encoding of meaning based on millions of co-occurrence patterns and internal regularities. From the model’s perspective, \(v_0\) is sufficient for sampling the next token. But from ours, it is just the beginning.
+
+In our framework, \(v_0\) is a \emph{sign}, a point of meaning in time: a pre-semantic vector situated in meaning space. Its unfolding under the semantic field \(\FieldStatic : \mathcal{E} \to T\mathcal{E}\) defines a trajectory:
+\[
+x_{v_0} : \mathbb{R}_{\ge 0} \to \mathcal{E}
+\qquad\text{with}\qquad
+\dot{x}_{v_0}(t) = \FieldStatic(x_{v_0}(t)),
+\]
+capturing how meaning evolves from the latent configuration \(v_0\). In effect, generation becomes flow: a recursive motion in semantic space governed by the structure of the field.
+
+%------------------------------------------------------------
+\subsection*{Example: \texttt{“What’s the early repayment fee?”}}
+%------------------------------------------------------------
+
+Let’s now consider a more typical LLM use case: a customer support chatbot for a mortgage lender. The user types:
+
+\begin{center}
+\texttt{What’s the early repayment fee on my fixed-rate mortgage?}
+\end{center}
+
+The model receives this prompt, tokenizes it, and processes it through its decoder stack. At the point of generation, the next-token vector is computed:
+\[
+v_0 = \vec{x}_{\texttt{2\%}} \in \mathcal{E}
+\]
+This vector lies in the model’s final-layer embedding space. It represents not the string \texttt{2\%} directly, but a latent sign—a point of condensed semantic potential based on the prompt’s internal structure, the training data’s financial language, and the model’s weights.
+
+In the DAC₀ view, we treat this vector \(v_0\) as the initial condition of a semantic trajectory:
+\[
+x_{v_0}(t)
+\]
+This trajectory evolves under a fixed semantic field \(\FieldStatic\), shaped by the model’s internal layers and trained responses to financial queries. If \(\FieldStatic\) is well-behaved and conservative, the trajectory converges:
+\[
+\lim_{t \to \infty} x_{v_0}(t) = v^\star
+\qquad\text{where}\qquad
+\FieldStatic(v^\star) = 0.
+\]
+
+Suppose interpretability tools reveal that the basin around \(v^\star\) contains vectors corresponding to:
+
+\[
+\bigl\{
+  \vec{x}_{\texttt{2\%}},\;
+  \vec{x}_{\texttt{two percent}},\;
+  \vec{x}_{\texttt{\pounds{}100}},\;
+  \vec{x}_{\texttt{no fee}}
+\bigr\}
+\]
+
+These are all plausible completions to the prompt, contextually governed by lender policy and dataset priors. We define the corresponding attractor type:
+
+\[
+A \coloneqq \mathcal{B}(v^\star)
+\subseteq \mathcal{E}
+\qquad\text{with}\qquad
+A : \TypeStatic
+\]
+
+Then the term \(a := \lim_{t \to \infty} x_{v_0}(t)\) satisfies the DAC judgement:
+\[
+a : A
+\]
+
+This tells us that \texttt{2\%} is not merely a lookup or string match. It is a term that has stabilised within a basin of mortgage-relevant financial values—i.e., it has \emph{emerged} from semantic flow. It is the output of meaningful drift within a geometry shaped by prior customer interactions, regulatory training documents, and internal mortgage policy data.
+
+\[
+\texttt{2\%} : \texttt{EarlyRepaymentFee}
+\]
+
+The attractor-type \(A\) captures the conceptual class of repayment values; the sign \(v_0\) began the journey, and the term \(a\) now inhabits that type. This is DAC₀ in action.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.55\linewidth]{placeholder-ancient-basin.pdf}
+  \caption{PCA projection of \(\mathbb{R}^{4096}\). The shaded region indicates the attractor basin \(A\) for repayment fee values. Trajectories from plausible candidate vectors (e.g., \texttt{2\%}, \texttt{£100}, \texttt{no fee}) converge to shared equilibria under the field \(\FieldStatic\).}
+  \label{fig:repayment-basin}
+\end{figure}
+
+%------------------------------------------------------------
+\subsection*{Semantic Flow, Not Symbolic Rule}
+%------------------------------------------------------------
+
+This example reveals the core idea of DAC: LLM generation can be understood as flow through a semantic field, rather than discrete application of symbolic rules.
+
+No parse tree was built. No inference rule was applied. Instead:
+
+\begin{itemize}
+    \item A hidden vector \(v_0\) emerged from context conditioning,
+    \item It acted as a \emph{sign}: a point of pre-semantic potential,
+    \item This sign evolved under a learned field \(\FieldStatic\),
+    \item Its trajectory converged to an attractor—interpreted as a type.
+\end{itemize}
+
+Typing was not imposed—it was \emph{realised}. The DAC typing judgement \(a : A\) arises naturally as the stabilisation of a trajectory in a coherent basin of meaning.
+
+\paragraph{From Layers to Field.}
+Although \(\FieldStatic\) is described as a single object, it abstracts over the entire LLM decoder stack. Attention heads, MLPs, and skip connections contribute locally to the vector flow that shapes meaning. We treat their combined effect as a smooth vector field—suitable for continuous interpretation.
+
+This geometric framing will be made precise in Chapter~\ref{chap:llm-semantics}, where we prove that LLM forward passes (in fixed-weight settings) give rise to valid DAC\textsubscript{0} trajectories, and thus support a full soundness theorem for our logic.
+
+\begin{tcolorbox}[title=Preview: Soundness of DAC$_0$ for Transformers, colback=gray!4, colframe=black!50!white, sharp corners=south]
+In Chapter~\ref{chap:llm-semantics}, we prove that the semantic behaviour of a transformer decoder—under fixed weights and prompt—can be captured as a \emph{discretised DAC\textsubscript{0} system}. Specifically:
+
+\begin{lemma}[LLM Trajectory Realisation (Informal)]
+Let \( v_0 \in \mathcal{E} \) be a context-conditioned hidden state in the final layer of a transformer decoder, and let the model’s residual update dynamics across layers be Lipschitz-continuous. Then there exists a piecewise-smooth vector field \( \FieldStatic : \mathcal{E} \to T\mathcal{E} \) such that:
+\[
+\text{Layer-by-layer decoding} \quad \sim \quad \text{gradient flow under } \FieldStatic.
+\]
+The resulting path approximates a DAC\textsubscript{0} trajectory, and its convergence corresponds to semantic stabilisation in an attractor basin \( A \subseteq \mathcal{E} \), i.e.,
+\[
+\lim_{t \to \infty} x_{v_0}(t) \in A
+\quad\Rightarrow\quad
+a : A \quad\text{(term inhabits type)}.
+\]
+\end{lemma}
+
+This provides a semantic grounding for autoregressive decoding as a process of \emph{typed inference by flow}, with no symbolic rewrite rules required. It also explains why output tokens can be interpreted as the stabilised trace of recursive trajectories—signs that fall into sense.
+
+We will explore this result more formally in Chapter~\ref{chap:llm-semantics}, and prove soundness for a class of LLMs under the DAC\textsubscript{0} interpretation.
+\end{tcolorbox}
+
+
+
+
+%============================================================
+\section{Dynamic Attractor Type Theory}
+\label{sec:dac1}
+%============================================================
+
+Until now, we have assumed that meaning unfolds inside a stable semantic field—a fixed vector flow \(\FieldStatic\) acting on a static space \(\mathcal{E}\). This gave rise to an understanding of tokens, signs and their interpretation governed by smooth, conservative fields in a semantic climate. 
+We will call the formalism achieved thus far the {\em Attractor Calculus} (AC) of meaning, from semantic manifold to semantic fields, trajectories, terms and types.
+
+In AC, we consider only a single fixed \(\FieldStatic\): the climate of semantic flow remains stable. 
+“Inference time” has referred to the internal evolution parameter \( t \) that drives the motion of semantic trajectories under a fixed field \(\FieldStatic\). 
+
+
+But in real language, meaning does not operate in a vacuum. The very conditions of interpretation shift over time. Topics evolve, speakers change, data updates, and fine-tuning reshapes the space of possible inference. 
+
+
+But in real discourse, topics shift, concepts evolve, and models update. 
+
+We will introduce a second form of temporality that is ``epochal'' with respect to the journey of a sign's meaning as opposed to ``local'' or adabiatic to a semantic field. This  \emph{climate time} \(\tau\)  governs the evolution of fields themselves and allows us to model changing discourse conditions, diachronic meaning shift, and rupture phenomena.
+
+
+We'll do this by augmenting the Attractor Calculus (DAC) of meaning to manage shifting paradigms. We'll call the result our \emph{Dynamic Attractor Calculus} (DAC). Here, the semantic field itself is no longer fixed. We allow it to vary with an explicit \emph{context-time} parameter \(\tau\). This field-drift gives rise to moving attractors, time-indexed types, and trajectories that must navigate a shifting landscape. To reason about such systems, we develop new concepts: adiabatic transport, rupture types, and a two-clock semantics for meaning in motion.
+
+%------------------------------------------------------------
+\subsection{Climates and shifting attractors}
+%------------------------------------------------------------
+
+Several concrete scenarios illustrate why a single static field \(\FieldStatic\) cannot suffice:
+
+\begin{description}
+\item[Conversation drift.] A dialogue that begins with “She opened the ancient...” may later veer into emergency protocol: “The library was evacuated after the quake.” The same token \texttt{book} now shares its context with \texttt{exit} and \texttt{safety}. Its embedding exits the original attractor basin within a few layers—evidence that the underlying field \(\FieldStatic\) has changed.
+
+\item[Model fine-tuning.] Suppose an LLM is fine-tuned on legal texts. Vectors that once converged toward the basin of \{\texttt{judge}, \texttt{jury}, \texttt{court}\} now flow into new attractors: \{\texttt{precedent}, \texttt{affidavit}, \texttt{injunction}\}. The very topology of semantic inference has shifted.
+
+\item[Real-time information updates.] For a token like \texttt{AAPL}, the meaning associated with a price ticker or financial trend shifts by the second. The field around it pulses, breaking the Lipschitz continuity and stability assumed by DAC\textsubscript{0}.
+\end{description}
+
+These examples reveal that meaning is not only shaped by where a token is embedded—it is also shaped by \emph{when}. To model this, we replace the single field \(\FieldStatic\) with a family of time-indexed fields:
+
+\[
+\FieldDyn{\tau} : \mathcal{E} \to T\mathcal{E}
+\qquad
+\text{where } \tau \in \mathbb{R}
+\]
+
+Here, \(\tau\) is \emph{context time}—an axis that measures changes in discourse, perspective, or world state. Each slice \(\FieldDyn{\tau}\) is a vector field at a moment in semantic history.
+
+
+
+
+
+%============================================================
+\subsection{Temporality and Shifting Fields}
+\label{sec:context-geometry}
+%============================================================
+
+We are now upgrade the formal framework of the Attractor Calculus (AC) to support dynamic contexts—that is, interpretive environments where the semantic field itself evolves over time. In AC, meaning flowed under a fixed vector field \(\FieldStatic\), and tokens followed stable trajectories toward attractors. But language is not static. As conversation unfolds, as a model is fine-tuned, or as the world updates, the field of interpretation shifts.
+
+Dynamic Attractor Calculus (DAC) requires an explicit \emph{context-time} parameter \(\tau \in \mathbb{R}\) to track this movement. The result is a new logic of meaning under drift: time-indexed fields, evolving attractors, and trajectories through a manifold of semantic histories.
+
+Tokens remain vector points \(v \in \mathcal{E}\), but the landscape they inhabit—the field that flows over them—is now dynamic. A sign's meaning is not only determined by its location, but by its unfolding \emph{path} through a changing interpretive world.
+
+\vspace{1em}
+
+%------------------------------------------------------------
+\subsubsection{Latent Semantic Space}
+%------------------------------------------------------------
+
+\begin{definition}[Latent Semantic Space]\label{def:latent-space-dac}
+A \textbf{latent semantic space} is a real vector space
+\[
+   \mathcal{E} = \mathbb{R}^{d}
+\]
+equipped with an inner product \(\langle\!-\!,-\!\rangle\), and optionally a metric or manifold atlas sufficient to support smooth gradient flow.
+
+Each point \(v \in \mathcal{E}\) represents a \emph{sign}: a vector embedding of a token, poised for interpretation. 
+\end{definition}
+The space encodes pre-semantic potential, but unlike in AC, the interpretive field over it is no longer fixed.
+
+\begin{remark}[On the Nature of \(\mathcal{E}\)]
+The space \(\mathcal{E}\) serves as the latent canvas of semantic potential—typically realised as the final hidden state space of a large language model, such as \(\mathbb{R}^{4096}\). Each point \(v \in \mathcal{E}\) is not yet meaningful, but ready to become so. It is a sign waiting to be drawn into motion by a surrounding field.
+
+In the Dynamic Attractor Calculus, the interpretive field itself evolves over time. This means that meaning does not reside statically in \(\mathcal{E}\), but emerges through recursive movement—flowing under a vector field that changes as dialogue, topic, or world-state evolves. A point in \(\mathcal{E}\) may be stable under one field and unstable under another. What was once meaningful may be reclassified, and what was once incoherent may become natural. This evolving field structure is what transforms \(\mathcal{E}\) from a coordinate space into a dynamic semantic medium.
+\end{remark}
+
+
+\subsubsection{Context-Time Semantic Fields}
+\label{subsec:context-time-fields}
+%------------------------------------------------------------
+
+To model the dynamics of meaning in changing discourse, we must allow the interpretive field over \(\mathcal{E}\) to vary with time. The notion of a \emph{context-time semantic field} captures this: it formalizes how the flow of interpretation itself drifts as context evolves -- for an AI or human interation, these may be across dialogue turns, model states, or knowledge updates, for a larger corpus of human discourse, it could be entire paradigm shifts or theological or poetic turns. We will focus on the former for this part of the book, as a soundness theorem will follow with respect to LLM semantics.
+
+\begin{definition}[Context-Time Semantic Field]\label{def:context-time-field}
+Let \(\mathcal{E} = \mathbb{R}^d\) be a latent semantic space. A \textbf{context-time semantic field} is a smooth family of vector fields
+\[
+\FieldDyn{\tau} : \mathcal{E} \to T\mathcal{E}
+\qquad \text{indexed by } \tau \in \mathbb{R}
+\]
+subject to the following conditions:
+\begin{enumerate}
+  \item For each fixed \(\tau\), the field slice \(\FieldDyn{\tau}\) is a \emph{globally Lipschitz} vector field:
+  \[
+    \exists L > 0 \quad \text{such that} \quad
+    \|\FieldDyn{\tau}(v) - \FieldDyn{\tau}(w)\| \leq L \|v - w\|
+    \quad \forall v, w \in \mathcal{E}
+  \]
+  \item The field evolves smoothly over context time. That is, the map
+  \[
+  \tau \mapsto \FieldDyn{\tau}
+  \]
+  is continuous in the \emph{operator norm}, meaning that the partial derivative with respect to \(\tau\) is bounded:
+  \[
+  \left\| \partial_\tau \FieldDyn{\tau} \right\| < \infty
+  \]
+\end{enumerate}
+If each field slice is conservative, we may write
+\[
+\FieldDyn{\tau} = -\nabla \Potential{\tau}
+\]
+where \(\Potential{\tau} : \mathcal{E} \to \mathbb{R}\) is a smooth scalar potential function encoding the semantic landscape at context time \(\tau\).
+\end{definition}
+
+\subsection{Rupture Types —  When the Landscape Itself Changes}
+
+\paragraph{Terminology.}
+A \emph{field slice} \(\FieldDyn{\tau}\) is simply the vector field associated with a single instant \(\tau\) of context time. Think of it as a semantic "snapshot"—the active geometry of inference at that moment. When we speak of “flow” under the field, we are referring to signs being pushed through \(\mathcal{E}\) according to \(\FieldDyn{\tau}\) at that moment.
+
+\paragraph{Why Lipschitz?}
+The Lipschitz condition ensures well-posedness of trajectories: for any initial token-vector \(v_0 \in \mathcal{E}\), the differential equation
+\[
+\dot{v}(t) = \FieldDyn{\tau}(v(t))
+\]
+has a unique solution. This guarantees that meaning evolves in a predictable, deterministic way. It avoids wild bifurcations or chaotic flow within a single interpretive slice.
+
+\paragraph{Why Continuity in \(\tau\)?}
+The continuity condition on \(\tau \mapsto \FieldDyn{\tau}\) guarantees that the field evolves gradually—not jumping discontinuously. This is essential for modeling coherent discourse and semantic memory across turns. It ensures that if a type is stable at time \(\tau\), it will not spontaneously disappear at \(\tau + \delta\), unless the derivative \(\partial_\tau \FieldDyn{\tau}\) becomes large -- indicating a rupture, which we will study formally shortly.
+
+\paragraph{Interpretation in Terms of Signs.}
+A token is first embedded into \(\mathcal{E}\), becoming a \emph{sign}: a vector poised for interpretation. But in a world where meaning evolves, that sign is not judged against a fixed semantic structure. Instead, it enters a dynamic field \(\FieldDyn{\tau}\), which reflects the current shape of coherence, relevance, and affordance. As \(\tau\) progresses, the same sign \(v\) may fall under very different interpretive pressures. In DAC, meaning becomes not an assignment, but a flow conditioned by time.
+
+
+
+
+
+
+\subsubsection{An Intuition from Dialogue}
+\label{subsec:intuition-dialogue}
+%------------------------------------------------------------
+
+Consider a dialogue with a language model. In the opening exchange, the user types:
+
+\begin{center}
+\texttt{“Tell me about cats.”}
+\end{center}
+
+The model conditions on this input, generating tokens such as:
+\texttt{“Cats are domesticated mammals known for...”}
+
+Each output token arises from a hidden state \(v \in \mathcal{E}\), recursively computed through the model’s decoder layers. In our framework, each such sign begins as a point of latent potential, evolving through semantic space under a vector field \(\FieldDyn{\tau}\), where \(\tau\) indexes the current discourse context.
+
+In this example, \(\FieldDyn{\tau}\) remains stable: it guides generated tokens along short trajectories toward familiar attractors like \texttt{kitten}, \texttt{feline}, \texttt{purr}. Interpretation settles smoothly in a coherent basin of meaning—what we would identify as a type of “domestic animal.”
+
+\vspace{1em}
+
+Now, ten minutes later, the user enters a new prompt:
+
+\begin{center}
+\texttt{“Explain quantum mechanics.”}
+\end{center}
+
+This input shifts the conversational context, updating the semantic field to a new slice \(\FieldDyn{\tau + \Delta \tau}\). Attractors now tilt toward \texttt{photon}, \texttt{entanglement}, \texttt{superposition}. Tokens that previously stabilized in feline regions are now swept toward physical theory. The trajectory of dialogue, when visualised over time, becomes a curve \(\Gamma\) through the \emph{semantic manifold}
+\[
+\mathcal{M} = \bigcup_{\tau \in \mathbb{R}} \{\tau\} \times \mathcal{S}_\tau
+\]
+tracking a continuous line of interpretive flow.
+
+\vspace{1em}
+
+Now consider a third query:
+
+\begin{center}
+\texttt{“What does Schrödinger’s cat tell us about quantum measurement?”}
+\end{center}
+
+This sentence bridges the previous topics. The token \texttt{cat} initially appears to belong to the same basin—\texttt{kitten}, \texttt{meow}, \texttt{domestic}. But now, under the new field \(\FieldDyn{\tau'}\), that attractor has weakened. The gradient no longer flows inward toward a feline minimum. Instead, a new basin emerges—structured around \texttt{paradox}, \texttt{wavefunction}, \texttt{observer}. The original attractor collapses; the token undergoes reclassification.
+
+This is a rupture.
+
+The sign \(\vec{x}_{\texttt{cat}}\) is reinterpreted not by moving in space, but because the field \(\FieldDyn{\tau}\) has shifted beneath it. It exits its old basin, enters a new one, and stabilises under a revised interpretive regime. This is what we call a \emph{rupture and re-entry}.
+
+\vspace{1em}
+
+In both the smooth drift and the rupture scenario, meaning is not located in the vector itself, but in its behaviour under field flow. The sign is a probe; the trajectory is its story. The act of inference is this unfolding curve through semantic space. The field determines not just which meanings are nearby, but which meanings are \emph{possible}.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=0.8\linewidth]{images/rupture-image.png}
+  \caption{Left: a smooth trajectory under slow field drift, with stable attractor transport. Right: a rupture event—field curvature changes too rapidly, reclassifying the token into a different attractor basin.}
+  \label{fig:semantic-topology}
+\end{figure}
+
+
+
+%============================================================
+\subsection{Signs and Meaning in DAC}
+\label{subsec:signs-meaning-dac}
+%============================================================
+
+In the Attractor Calculus (AC), a \emph{sign}—a token embedded as a vector \( v \in \mathcal{E} \)—evolved under a fixed semantic field \( \FieldStatic \). Meaning emerged recursively: the sign flowed along a trajectory until it stabilized within a basin of attraction. Interpretation was convergence.
+
+In the Dynamic Attractor Calculus (DAC), the interpretive geometry itself becomes dynamic. The field is no longer fixed. It shifts over \emph{context time} \( \tau \), reflecting discourse change, topic evolution, or model updates. The same embedded sign may drift, re-stabilize, or undergo rupture—not by virtue of its position alone, but because the forces acting upon it evolve.
+
+\paragraph{Interpretation is motion.}  
+A sign is no longer meaningful in isolation. It is a \emph{potential}—a vector poised for interpretation. Meaning arises as a trajectory: a recursive unfolding across a time-indexed field. But this journey is now shaped by two distinct but intertwined temporalities:
+
+\begin{itemize}
+  \item \textbf{Trajectory time} \( t \): The local unfolding of the sign’s semantic interpretation, driven by the field slice \( \FieldDyn{\tau(t)} \).
+  \item \textbf{Climate time} \( \tau \): The global drift of the semantic field itself, caused by changes in dialogue, knowledge, or user input.
+\end{itemize}
+
+The semantics of a token is thus not a point evaluation but a path in a shifting system: the output of recursive interpretation, guided by changing interpretive wind.
+
+%------------------------------------------------------------
+\subsubsection{Co-Moving Trajectories: Meaning in Motion}
+\label{subsec:co-moving-trajectory}
+%------------------------------------------------------------
+
+In the Dynamic Attractor Calculus (DAC), a token's interpretation is no longer a one-shot operation. Instead, it unfolds recursively as a trajectory under a time-varying semantic field. Each embedded sign begins as a vector \(v_0 \in \mathcal{E}\)—a probe of latent meaning. But its semantic identity only emerges through a process of motion: recursive semantic drift shaped by the evolving field \(\FieldDyn{\tau}\).
+
+\begin{definition}[Co-Moving Trajectory]\label{def:co-moving-trajectory}
+Let \(\tau(t)\) be a \textbf{climate schedule}: a continuous function determining how context time evolves alongside inference time. A \textbf{co-moving trajectory} is a differentiable curve
+\[
+x : \mathbb{R}_{\geq 0} \to \mathcal{E}
+\quad\text{satisfying}\quad
+\dot{x}(t) = \FieldDyn{\tau(t)}(x(t)),
+\]
+with initial condition \(x(0) = v_0\).
+\end{definition}
+
+This trajectory describes the unfolding of meaning for the token-sign \(v_0\) as it moves through the semantic landscape. The vector field \(\FieldDyn{\tau(t)}\) acts as a continually updating interpreter: each infinitesimal step of the path is guided by the current slice of the field at context time \(\tau(t)\).
+
+\begin{remark}[Signs as Potential, Trajectories as Emergence]
+A \textbf{sign} is not merely a vector in latent space—it is a \emph{semantic probe}. Its meaning is not found at the point, but in the direction and duration of its drift. The trajectory \(x(t)\) expresses the recursive refinement of interpretation. A token becomes a term only when its path converges into a stable attractor.
+\end{remark}
+
+%------------------------------------------------------------
+\subsubsection{Instantaneous Types: Meaning as a Moving Target}
+\label{subsec:instantaneous-attractor-basin}
+%------------------------------------------------------------
+
+In AC, a type was a fixed attractor basin: a region in latent space into which semantically coherent tokens flowed. In DAC, that basin evolves over time. The very boundary of what counts as a coherent concept is now dynamic, shaped by the discourse climate.
+
+\begin{definition}[Instantaneous Attractor Basin]\label{def:basin-tau}
+Fix thresholds \(\varepsilon, \delta > 0\). At each context time \(\tau\), we define the \textbf{instantaneous attractor basin}:
+\[
+\mathcal{B}_\tau := \left\{ v \in \mathcal{E} \;\middle|\;
+  \|\nabla \Potential{\tau}(v)\| < \varepsilon \quad\text{and}\quad
+  \lambda_{\min}(\nabla^2 \Potential{\tau}(v)) > \delta
+\right\}.
+\]
+Each connected component \(A_\tau \subseteq \mathcal{B}_\tau\) is called a \textbf{type at context time \(\tau\)}:
+\[
+A_\tau : \TypeDyn{\tau}.
+\]
+\end{definition}
+
+These types are no longer static containers for terms—they are moving basins of semantic convergence. As the interpretive field shifts, so too do the meanings they encode.
+
+\begin{remark}
+The function \(\tau \mapsto A_\tau\) describes a \textbf{moving type}: a dynamic conceptual region within the evolving geometry of meaning. In this sense, “type” becomes a temporal object, tied to history and context.
+\end{remark}
+
+%------------------------------------------------------------
+\subsubsection{Terms in DAC: Semantic Stability in a Moving World}
+\label{subsec:terms-dac}
+%------------------------------------------------------------
+
+Finally, we redefine what it means for a term to \emph{inhabit} a type when the field is in motion. A term is no longer a static symbol, but a stabilised endpoint of recursive interpretation.
+
+\begin{definition}[Term in DAC]
+Let \(x(t)\) be a co-moving trajectory and let
+\[
+a := \lim_{t \to \infty} x(t)
+\]
+be its limit point, assuming the limit exists. If the corresponding climate time satisfies \(\tau = \lim_{t \to \infty} \tau(t)\), and the point \(a \in A_\tau\) for some type \(A_\tau : \TypeDyn{\tau}\), then we write:
+\[
+a : A_\tau
+\]
+and say that the term \(a\) \emph{inhabits} the type \(A_\tau\).
+\end{definition}
+
+\begin{remark}[Typing as Path-Dependent Convergence]
+Typing in DAC is inherently dynamic. It is not the classification of a fixed symbol, but the semantic convergence of a recursive flow. A term is a token-vector that has stabilised under a time-indexed vector field—settling into a basin that itself may be moving. Meaning is no longer fixed by token or position; it is realised in motion.
+\end{remark}
+
+%------------------------------------------------------------
+\subsubsection{Adiabatic Persistence: Stable Meaning Under Slow Drift}
+\label{subsec:adiabatic-persistence}
+%------------------------------------------------------------
+
+When the semantic field evolves slowly enough, meaning can remain stable despite drift. A sign moving under recursive interpretation does not always rupture; instead, it may remain “semantically loyal” to its original attractor. The principle that governs this behaviour is \textbf{adiabatic persistence}.
+
+To define it, we must first measure how fast the interpretive climate is changing.
+
+\paragraph{Drift Magnitude.}
+Let \(\FieldDyn{\tau}\) be the semantic field at context time \(\tau\). We define the \emph{drift magnitude}:
+\[
+\Delta(\tau)
+\;:=\;
+\sup_{v \in \mathcal{E}} \left\| \partial_{\tau} \FieldDyn{\tau}(v) \right\|,
+\]
+which quantifies the maximum instantaneous rate of change in the field across space.
+
+This quantity reflects the worst-case semantic instability at time \(\tau\). If \(\Delta(\tau)\) is small, then signs evolving under \(\FieldDyn{\tau}\) remain close to those evolving under \(\FieldDyn{\tau+\delta\tau}\)—meaning does not rupture.
+
+\begin{definition}[Adiabatic Interval]
+Let \(I \subset \mathbb{R}\) be a time interval. We say the semantic field is \textbf{adiabatic} on \(I\) if:
+\[
+\sup_{\tau \in I} \Delta(\tau) \leq \eta
+\]
+for some fixed threshold \(\eta > 0\).
+
+On adiabatic intervals, field drift is slow enough to preserve attractors. Types deform, but do not collapse. Co-moving trajectories remain meaningful.
+\end{definition}
+
+\begin{theorem}[Adiabatic Attractor Persistence]\label{thm:adiabatic}
+Let \(v_\tau^\star\) be a smooth family of attractor points—i.e., critical points of the semantic potential \(\Potential{\tau}\)—for \(\tau \in [\tau_0, \tau_1]\). Suppose:
+\[
+\lambda_{\min}\bigl(\nabla^2 \Potential{\tau}(v_\tau^\star)\bigr) > 2\eta
+\quad \text{and} \quad
+\Delta(\tau) \leq \eta
+\quad \text{for all } \tau \in [\tau_0, \tau_1].
+\]
+Then the attractor basin \(\mathcal{B}_\tau\) around \(v_\tau^\star\) persists smoothly over time, and the corresponding type \(A_\tau : \TypeDyn{\tau}\) remains continuously defined and stable throughout the interval.
+\end{theorem}
+
+\begin{definition}[Adiabatic Type Transport]
+Let \(a_0 : A_{\tau_0}\) be a term stabilised at time \(\tau_0\). If the field is adiabatic over \([\tau_0, \tau_1]\), then the co-moving trajectory \(x(t)\) that begins at \(a_0\) can be integrated forward, yielding:
+\[
+a_1 := \lim_{t \to \infty} x(t) \in A_{\tau_1}.
+\]
+We write:
+\[
+a_1 : A_{\tau_1}
+\]
+and say that \(a_1\) is the adiabatically transported continuation of the term \(a_0\).
+\end{definition}
+
+\begin{remark}[Stability as Meaning]
+This result reframes semantic coherence in dynamic terms. A token-sign's meaning is stable not because its vector is fixed, but because its recursive interpretation remains bounded inside a moving basin. If the drift is slow, types persist. If not, we must prepare for rupture—addressed in the next section.
+\end{remark}
+
+\paragraph{LLM Interpretation.}  
+In practice, adiabatic persistence models scenarios like:
+
+\begin{itemize}
+  \item A user staying on-topic across a chat session.
+  \item A fine-tune slowly shifting the model’s field without retraining from scratch.
+  \item A token like \texttt{“carbon”} gradually changing meaning as discourse moves from biology to climate science.
+\end{itemize}
+
+In each case, what matters is not that the token embedding stays still, but that the \textit{flow it induces} continues to converge to the same basin.
+
+Adiabatic persistence provides the mathematical foundation for modelling this kind of flexible, robust, and temporally coherent interpretation.
+
+
+
+\subsection{Example: Dialogue drift and attractor rupture in a chatbot}\label{ex:bank-to-crypto}
+Consider a dialogue with a banking chatbot that initially discusses conventional finance (mortgages, loans, interest rates) and then abruptly shifts to discussing cryptocurrency and anti-establishment ideas. We model the chatbot’s semantic state as a point~$v(\tau)$ moving in an ambient meaning space~$E$. At each dialogue turn~$\tau$, the state $v(\tau)\in E$ is governed by a dynamical field~$\FieldDyn{\tau}$, in the sense of Definition~\ref{def:field-tau}. 
+
+Initially ($\tau=0$) the field $\FieldDyn{0}$ has a single attractor $A_0\subset E$ corresponding to the banking domain. Intuitively, $A_0$ is a stable equilibrium set where the chatbot’s outputs remain on-topic (banking-related) and small perturbations (minor off-topic remarks) are absorbed without leaving the domain of discourse.
+
+For pedagogical clarity, let us project the dynamics onto a two-dimensional semantic subspace. (The true~$E$ is a high-dimensional transformer embedding space, but a low-dimensional projection captures the qualitative behavior. Think of one axis as running from ``traditional banking'' to ``decentralized finance'' content, and another as an orthogonal semantic factor, e.g., tangible asset focus vs.\ nomadic ethos.)
+
+In this 2-D cartoon, we designate two prototype static fields:
+\[
+\FieldBank, \quad \FieldCrypto : \mathbb{R}^2 \to T\mathbb{R}^2,
+\]
+each a gradient flow pointing toward a thematic equilibrium. Concretely, choose two points $b=(+1,0)$ and $c=(-1,0)$ in~$\mathbb{R}^2$ to represent the canonical embeddings of a pure banking context and a pure crypto context, respectively. Let 
+\[
+\PotentialBank(v)=\tfrac{1}{2}\lvert v - b\rvert^2 \quad \text{and} \quad \PotentialCrypto(v)=\tfrac{1}{2}\lvert v - c\rvert^2
+\]
+be quadratic potentials attaining their minima at $b$ and $c$. We define 
+\[
+\FieldBank := -\nabla \PotentialBank \quad \text{and} \quad \FieldCrypto := -\nabla \PotentialCrypto,
+\]
+so that $\FieldBank(v)$ always points toward~$b$ and $\FieldCrypto(v)$ toward~$c$. In other words, $\FieldBank$ would drive the state~$v$ to settle at the banking equilibrium~$b$, while $\FieldCrypto$ would drive~$v$ to~$c$. Each of these fields is clearly dissipative with a single global attractor (in the sense of static AC theory).
+
+Now we construct a moving field (Definition~\ref{def:field-tau}) to simulate the conversation’s changing context. Let the dialogue last for $\tau=0,1,2,\dots,5$ turns. We prescribe a simple climate schedule $\alpha:[0,5]\to[0,1]$ that shifts linearly from $\alpha(0)=0$ to $\alpha(5)=1$. For intermediate turns, say $\tau=k$ with $0<k<5$, we set $\alpha(k)=k/5$. Then define the time-varying field as a convex combination of the prototypes:
+\[
+\FieldDyn{\tau} := (1 - \alpha(\tau)) \FieldBank + \alpha(\tau) \FieldCrypto, \quad 0 \le \tau \le 5.
+\]
+By construction, $\FieldDyn{\tau}$ is a smooth and Lipschitz family of vector fields on~$E$ (satisfying all regularity conditions of Definition~\ref{def:field-tau}). For $\tau=0$ this reproduces the pure banking field $\FieldDyn{0}=\FieldBank$, and by $\tau=5$ it is the pure crypto field $\FieldDyn{5}=\FieldCrypto$. For $0<\tau<5$ the field~$\FieldDyn{\tau}$ represents a mixed semantic environment, gradually interpolating between the two domains.
+
+
+{\bf Adiabatic drift (no rupture).} Each blended field~$\FieldDyn{\tau}$ has a unique equilibrium (attractor)~$v^*_\tau$ that moves continuously from~$b$ to~$c$ as~$\tau$ increases. Indeed, solving $(1-\alpha)\FieldBank(v) + \alpha \FieldCrypto(v)=0$ is equivalent to finding~$v$ that minimizes the convex potential $(1-\alpha)\PotentialBank + \alpha\PotentialCrypto$. By symmetry, this minimum lies on the straight line between~$b$ and~$c$. A short calculation yields
+\[
+v^*_\tau = (1 - \alpha(\tau))b + \alpha(\tau)c = (1 - 2\alpha(\tau), 0),
+\]
+since $b=(+1,0)$ and $c=(-1,0)$. For example, at turn~$\tau=2$ (with $\alpha=0.4$) the attractor has moved to $v^*_2 = (1 - 0.8, 0) = (+0.2, 0)$, which is still closer to the banking side but noticeably shifted toward the crypto side of the semantic space.
+
+The \textbf{curvature (Hessian) at~$v^\tau$} is given by
+\[
+\nabla^2[(1-\alpha)\PotentialBank+\alpha\PotentialCrypto] = (1-\alpha)I + \alpha I = I,
+\]
+the $2\times2$ identity matrix, whose smallest eigenvalue $\lambda_{\min}=1$ is constant. Thus the curvature gap $\gap(v^\tau,\tau)=\lambda_{\min}( \nabla^2 \Potential{\tau}(v^\tau) )$ equals~$1$ for all~$\tau$. If we choose the adiabatic tolerance~$\eta$ (as in Theorem~\ref{thm:adiabatic}) to be any value less than~$1/2$, then the drift magnitude in this example,
+\[
+\Delta(\tau) := \left\| \partial_\tau \FieldDyn{\tau} \right\|,
+\]
+is easily bounded by a small constant~$\kappa$ (here $\kappa = \frac{1}{5}\lvert\FieldCrypto - \FieldBank\rvert$, which is on the order of the distance~$|b-c|$ divided by~$5$). In particular $\Delta(\tau)<\eta$ for all~$\tau$ if~$\eta$ is chosen appropriately. Hence the adiabatic drift criterion is satisfied: by Theorem~\ref{thm:adiabatic}, the attractor~$A_\tau$ persists throughout~$0\le\tau\le5$ without any change of stability.
+
+In plain terms, as the user gradually shifts the topic from mortgages to cryptocurrency, the chatbot’s context vector~$v(\tau)$ tracks the moving equilibrium~$v^*_\tau$ continuously. The conversation remains coherent; it stays within a single slowly-moving topic basin. Early crypto-related cues (at $\tau=1,2,\dots$) are absorbed into the discourse without ``throwing the bot off'': the system responds by gently sliding its topical focus along the line from~$b$ to~$c$. By~$\tau=5$ the equilibrium has reached~$c$, meaning the dialogue has fully transitioned to the new topic, yet at each intermediate step the discussion was well-typed by the same evolving attractor~$A_\tau$. This is a typical semantic drift without rupture.
+
+\medskip
+
+{\bf Onset of rupture.} Now suppose the user’s shift of topic is not so gentle. Imagine that up to~$\tau=3$ the blending was as before ($\alpha(3)=0.6$), but at turn~$\tau=4$ the user’s prompt introduces a dramatically out-of-context challenge (perhaps an ideological provocation, e.g.\ ``Isn’t the entire banking system a scam? Should we burn it down and live off crypto in the woods?''). Such an input might push the semantic state~$v(\tau)$ far from the current equilibrium~$v^*_3$, straining the stability of the banking attractor.
+
+To model a basin collapse, we modify the field~$\FieldDyn{\tau}$ for~$\tau\ge4$ to make the potential nonconvex. For example, let us augment the potential by a small cubic term in the $x$-direction that activates at~$\tau=4$:
+\[
+\Potential{\tau}^{\sim}(x,y) := (1 - \alpha(\tau)) \PotentialBank(x,y) + \alpha(\tau) \PotentialCrypto(x,y) + \beta(\tau)(x^3 - 3x),
+\]
+where $\beta(\tau)=0$ for~$\tau<4$ and $\beta(\tau)=1$ for~$\tau\ge 4$. The extra term $x^3-3x$ is chosen such that its gradient $3x^2-3$ is zero at $x=\pm 1$ (so it does not perturb the far-away attractors~$b$ or~$c$) but creates an unstable critical point at~$x=0$.
+
+In effect, as soon as $\tau\ge4$, the curvature at the old equilibrium~$v^*_\tau$ plummets: indeed at~$\tau=4$ one finds $\gap(v^4,4)=0$, meaning the Hessian $\nabla^2 \Potential{4}^{\sim}(v^4)$ has a zero eigenvalue. The banking attractor~$A_\tau$ that existed for~$\tau<4$ thus loses stability and ceases to persist (it ``falls through'' a curvature gap of zero, cf.\ Definition~\ref{def:gap}). Correspondingly, the equation $\nabla \Potential{\tau}^{\sim}(v)=0$ at~$\tau=4$ now has two symmetric solutions: one equilibrium continues near the banking side and one new equilibrium appears closer to the crypto side. 
+
+For~$\tau>4$, the banking-side equilibrium disappears (becoming a repelling state), leaving a single stable attractor~$A_\tau$ which is now centered on the crypto theme. In short, at~$\tau=4$ a bifurcation occurs in this toy system: the conversation can no longer straddle the semantic middle ground, and the discourse snaps to the new domain. The chatbot’s state~$v(\tau)$, finding no stable equilibrium in the old basin, is kicked out and carried by~$\FieldDyn{\tau}$’s flow into the new basin of attraction (the crypto context). By~$\tau=5$ the dialogue has settled into the alternative attractor~$A_5$ (near~$c=(-1,0)$), meaning the conversation is now coherently about cryptocurrency and anarchic nomadism. The original banking context has been irreversibly abandoned — a clear example of a type rupture in the dialogue.
+
+We can diagnose the moment of rupture by tracking the semantic tension in the system. Define
+\[
+T_\tau(v) := \lvert\FieldDyn{\tau}(v)\rvert = \lvert\nabla \Potential{\tau}^{\sim}(v)\rvert,
+\]
+the norm of the instantaneous force on the state~$v$. Before the topic shift, if $v(\tau)\approx v^\tau$ lies in the attractor, the field is near zero and~$T_\tau$ stays low (indicating semantic harmony between the user’s input and the chatbot’s context). However, as the user pushes off-topic, $v(\tau)$ drifts away from~$v^\tau$; the field norm~$T_\tau$ grows, reflecting a mounting dissonance.
+
+In our example, $T_\tau$ remains moderate through turns~$\tau=1,2,3$ — the system is under some strain but the attractor still recenters the state after each perturbation. At the critical turn~$\tau=4$, when the basin collapses, $T_\tau$ spikes sharply: the chatbot’s state is momentarily ``pulled'' in incompatible directions (old vs.\ new context) with no stable resting point. This surge corresponds to the user’s question that cannot be answered within the old type. Once the state~$v(\tau)$ slides into the new basin (for~$\tau\ge 4.5$ say), the field norm~$T_\tau$ falls again — the system relaxes in the crypto attractor, restoring semantic consistency under a new type. The tension profile thus exhibits a peak at the rupture, separating two low-tension plateaus (the pre- and post-shift coherent phases).
+
+\medskip
+
+\textbf{Summary:} This stylized example illustrates a trajectory of meaning drift in a dynamic semantic space, followed by an abrupt re-typing of the context. In the adiabatic phase ($0\le\tau<4$) the dialogue’s type (attractor)~$A_\tau$ is essentially unique and slowly moving; all utterances are interpreted within one evolving frame. In the rupture phase (around~$\tau=4$) the continuity of context breaks down: the original attractor~$A_\tau$ loses stability and a new attractor~$A'_\tau$ (centered on a different semantic region) takes over, reinterpreting subsequent utterances. After~$\tau=4$, the chatbot effectively operates under a new type (crypto/anti-bank) that would have been incompatible with its initial discourse.
+
+The Dynamic Attractor Calculus (DAC) provides a formal language for describing such phenomena. In particular, this example satisfies the hypotheses of Theorem~\ref{thm:adiabatic} up to the brink of rupture, so the attractor persisted as long as it could; once the curvature gap vanished and the theorem’s conditions failed, a type transition became inevitable. We will return to these intuitions in Section~\ref{sec:rupture}, where the conditions for basin rupture and type change are rigorously characterized.
+
+
+
+
+
+
+
+
+
+
+
+
+
+%------------------------------------------------------------
+%------------------------------------------------------------
+\subsubsection{The Moving Universe of Types}
+\label{subsec:moving-universe-types}
+%------------------------------------------------------------
+
+So far, we have allowed both fields and attractors to shift across context time. The types \( A_\tau : \TypeDyn{\tau} \) were defined as moving basins of attraction within the latent space \(\mathcal{E}\), and terms were understood as trajectory limits that remained coherent within those basins. But now we pause to reflect: the very *universe* of types is no longer fixed.
+
+In classical type theory, the type universe \(\Type\) is a set of available types—static, self-contained, and context-independent. But in DAC, the type universe itself becomes a family:
+\[
+\TypeDyn{\tau} := \{ A_\tau \subseteq \mathcal{E} \mid A_\tau \text{ is a stable attractor basin at time } \tau \}.
+\]
+It is a shifting ontology. Each field \(\FieldDyn{\tau}\) carves a different configuration of stability into the space \(\mathcal{E}\). Some types deform. Some persist. Some disappear.
+
+We now think of semantic inference not just as movement from one token to another, or one trajectory to another—but as motion across an evolving type universe. This allows us to model conceptual emergence, type bifurcation, or disappearance of entire attractor classes over time.
+
+\begin{definition}[Universe of Types]
+At each context time \(\tau\), define the \textbf{type universe} as the collection:
+\[
+\TypeDyn{\tau} := \left\{ A_\tau \subseteq \mathcal{E} \;\middle|\; A_\tau \text{ is a connected component of a stable basin in } \FieldDyn{\tau} \right\}.
+\]
+Each \(A_\tau\) is an attractor type at \(\tau\), and the whole collection reflects the landscape of interpretable semantic kinds.
+\end{definition}
+
+\begin{remark}
+The evolution \(\tau \mapsto \TypeDyn{\tau}\) is a key ontological structure in DAC. It models how the available conceptual vocabulary of a system changes—e.g., due to social discourse, scientific paradigm shifts, or model fine-tuning.
+\end{remark}
+
+This prepares us for the final dynamic phenomenon: rupture. Not every type survives drift. Some attractors collapse, vanish, or are replaced. In such moments, continuity of interpretation breaks down—and a new logical structure is required.
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+%============================================================
+\section{Rupture Types}
+\label{sec:rupture}
+%============================================================
+
+Adiabatic evolution allows semantic structures to flex and drift without breaking. But not all interpretive shifts are smooth. Sometimes, the semantic field transforms too rapidly for stability to persist. The attractor collapses; the type fails; meaning ruptures.
+
+We distinguish between two core phenomena:
+
+\begin{itemize}
+  \item \textbf{Ruptured Pair Types} \(A^- \driftarrow A^+\) — the observational trace of a term that transitions across incompatible types.
+  \item \textbf{Rupture Types} \(B^{\dagger}(a)\) — a new, constructed type born at the moment of semantic collapse, indexed by the fleeing term.
+\end{itemize}
+
+Both structures emerge from a single core condition: the breakdown of stable interpretation.
+
+%============================================================
+\subsection{Ruptured Pair Types: Reclassification in Flight}
+\label{subsec:ruptured-pair-types}
+%============================================================
+
+Let \(x(t)\) be a co-moving trajectory governed by a climate schedule \(\tau(t)\), evolving in latent semantic space \(\mathcal{E}\). Normally, such a trajectory stabilises in a type \(A_\tau\). But rupture occurs when that typing fails to persist.
+
+\begin{definition}[Rupture Point]
+A time \(t^\dagger\) is called a \textbf{rupture point} for the trajectory \(x(t)\) if:
+\[
+\lim_{t \nearrow t^\dagger} x(t) \in A^- \in \TypeDyn{\tau^-}
+\quad \text{and} \quad
+\lim_{t \searrow t^\dagger} x(t) \in A^+ \in \TypeDyn{\tau^+}
+\]
+for adjacent climate slices \(\tau^- := \tau(t^\dagger - \varepsilon)\), \(\tau^+ := \tau(t^\dagger + \varepsilon)\), with either \(A^- \ne A^+\), or \(A^-\) undefined due to attractor collapse.
+\end{definition}
+
+\begin{remark}
+A rupture point does not imply that the trajectory \(x(t)\) is discontinuous. The vector remains well-defined. What fails is its classification. The term no longer inhabits the same type. Interpretation must re-establish its semantic home.
+\end{remark}
+
+\begin{definition}[Ruptured Pair Type]
+Let \(x(t)\) admit a rupture point \(t^\dagger\), transitioning from attractor type \(A^-\) to \(A^+\). We define the \textbf{ruptured pair type}:
+\[
+A^- \driftarrow A^+
+\]
+as the formal expression of this semantic bifurcation. We write:
+\[
+x(t^\dagger) : A^- \driftarrow A^+
+\]
+to indicate that the sign has crossed a fault in the interpretive landscape. The same token may persist; the meaning has not.
+\end{definition}
+
+\paragraph{Interpretation.}  
+The ruptured pair type is like a probed reclassification of old meaning. It is the "before and after" of an interpretive event—a bifurcation in the semantic weather.
+
+\begin{example}[Metaphorical Drift]
+Suppose a sign \(x(t)\) originally inhabits a basin of legal discourse, stabilised in type \(A^- := \texttt{ContractualObligation}\). Suddenly the conversation pivots—someone invokes love. The sign is pulled into a basin \(A^+ := \texttt{RomanticPromise}\). Same token: \texttt{“commitment”}. Different attractor. The field changed too quickly for adiabatic continuity. We now write:
+\[
+\texttt{commitment} : \texttt{ContractualObligation} \driftarrow \texttt{RomanticPromise}
+\]
+The sign survives—but its type has changed.
+\end{example}
+
+\paragraph{Trajectory vs. Type.}
+In DAC, meaning is not static assignment. It is recursive flow. The ruptured pair type expresses a moment when that flow continues but the type must be re-evaluated. It is not failure. It is the cost of moving meaning through a changing world.
+
+
+
+
+
+%============================================================
+\subsection{Rupture Types as Dependent Types}
+\label{subsec:rupture-dependent-types}
+%============================================================
+
+We now reach the point where semantics and inference cease to be passive. A term—through its trajectory—can generate not only motion within meaning, but change in the interpretive landscape itself. This is the logic of rupture: a form of dependent typing where a term’s recursive unfolding \emph{triggers} the collapse of its own type and initiates a transition to another. This is not merely evaluation under a changing context—it is the context changing because of the term.
+
+In standard type theory, a dependent type is a family \(B : A \to \Type\) where each term \(a : A\) indexes a fibre \(B(a)\), typically interpreted as a “type of types.” But this view assumes a fixed logical landscape, where propositions vary parametrically without altering the base.
+
+In our dynamic semantic setting, the situation is more radical. Here, meaning is encoded by attractor basins within a context-time-indexed semantic field:
+\[
+\FieldDyn{\tau} : \mathcal{E} \to T\mathcal{E}.
+\]
+A type \(A_\tau : \TypeDyn{\tau}\) corresponds to a basin of this field at time \(\tau\), and a term \(a : A_\tau\) is the stabilised endpoint of a trajectory within that basin.
+
+But when the local curvature of the basin around \(a\) collapses—when the semantic field deforms too rapidly—the attractor ceases to exist. The term is now adrift. And yet, it continues forward. This drift initiates a reclassification. The same sign-vector follows its own momentum, landing not back in \(A_\tau\), but in a new basin at a later context-time \(\tau'\).
+
+This reclassification is what we call a \textbf{rupture type}.
+
+\vspace{1em}
+\begin{definition}[Rupture Type]\label{def:rupture-type}
+Let \(a : A_\tau\) be a term inhabiting a type \(A_\tau\) at context time \(\tau\), and assume that the attractor collapses: 
+\[
+\gap(a,\tau) < \delta,
+\]
+where \(\gap(a,\tau)\) is the minimal eigenvalue of the Hessian of the potential \(\Potential{\tau}\) at point \(a\). Let \(\tau' > \tau\) be a later time slice where the semantic field has evolved to \(\FieldDyn{\tau'}\).
+
+Then the \textbf{rupture type} induced by \(a\) is defined as:
+\[
+B^{\dagger}(a) : \TypeDyn{\tau'}
+\]
+where:
+\[
+B^{\dagger}(a) := \Bigl\{\, v \in \mathcal{E} \;\Bigm|\; \lim_{t \to \infty} x_a^{\mathrm{co}}(t) = v \Bigr\},
+\]
+and \(x_a^{\mathrm{co}}\) is the co-moving trajectory of \(a\), solving:
+\[
+\dot{x}(t) = \FieldDyn{\tau(t)}(x(t)),
+\qquad \text{with} \quad x(0) = a,\quad \tau(t)\nearrow\tau'.
+\]
+\end{definition}
+
+This defines a \emph{new} type \(B^\dagger(a)\), not indexed parametrically by \(a\), but \textit{generated by} the trajectory of \(a\) itself. The dependent type emerges not from logical syntax but from semantic momentum.
+
+\vspace{1em}
+\begin{itemize}
+  \item The trajectory of the term does not halt when its original type collapses. It continues, driven by the field \(\FieldDyn{\tau(t)}\), and lands in a new semantic basin.
+
+  \item The new basin \(B^{\dagger}(a)\) is determined by where this continued trajectory stabilises. The rupture is constructive: it does not erase \(a\), it re-types it.
+
+  \item Unlike adiabatic drift, this process does not require smooth transition. It accommodates discontinuities, paradigm shifts, or catastrophic update events.
+\end{itemize}
+
+\paragraph{Why this is a dependent type.}
+Let us compare with the classical rule:
+\[
+x : A \quad \Rightarrow \quad B(x) : \Type.
+\]
+Here, the family \(B\) varies with \(x\), but \(x\) is inert—its role is to select, not to enact.
+
+In DAC, a rupture type \(B^{\dagger}(a)\) emerges not because \(a\) was passed to a type family, but because \(a\) \emph{moved}. Its trajectory forced a collapse of the old interpretive attractor and birthed a new one. The field itself is now path-dependent.
+
+\paragraph{Semantic meaning.}  
+To inhabit a rupture type \(B^\dagger(a)\) is to be the outcome of your own semantic instability. This is what metaphor does. This is what invention, trauma, realisation, or revelation do. It is a type of becoming.
+
+\paragraph{Heuristic.}
+\[
+a : A_\tau
+\quad\text{and}\quad
+\RupturePredicate{A_\tau}{a}
+\quad\leadsto\quad
+a : B^{\dagger}(a)
+\]
+A rupture term reclassifies itself into the world it has created.
+
+
+
+
+
+%--------------------------------------------------------------------
+\subsection{Dependent Types as Semantic Fault Lines}
+\label{subsec:dependent-fault-line}
+%--------------------------------------------------------------------
+
+We have now seen how rupture types arise: a trajectory destabilizes its own basin, crosses a curvature threshold, and lands—still in motion—in a qualitatively new semantic region. This transition is not mere reclassification. It is a reconfiguration of the interpretive field itself. The term has not only moved—it has helped redraw the map.
+
+We now interpret such transitions through the lens of dependent typing. But unlike classical type theory, where dependent types are passive families indexed over a base type, here they become something richer: \emph{semantic fault lines}, activated by the movement of signs through the evolving field.
+
+\vspace{1em}
+\paragraph{From passive to generative dependence.}
+
+In Martin-Löf Type Theory (MLTT), a dependent type is a family:
+\[
+B : A \to \Type
+\quad\text{or}\quad
+(\lambda x{:}A.\,B(x)) : A \to \Type
+\]
+Each term \(x : A\) selects a fibre \(B(x)\)—a specific type shaped by the value of \(x\). The base type \(A\) is stable, and the dependency is parametric. 
+
+Example: \(\forall x{:}\mathsf{Human}.\,\mathsf{HasLegs}(x)\)  
+Here, each \(x\) is a human, and the family \(\mathsf{HasLegs}(x)\) returns a type whose inhabitants are proofs that \(x\) has legs.
+
+But in the dynamic setting of DAC, the very act of naming \(x\) can deform the space. A dependent type in this world is not just a selector—it is a transformer.
+
+\vspace{1em}
+\paragraph{Performative semantics.}
+
+In this view, a dependent type acts more like a \emph{performative utterance}. To invoke it is to enact a change in the field—a bending of gradients, a rupture of attractor boundaries, a reorganisation of conceptual territory.
+
+This is not metaphor. This is the formal structure we’ve already defined:
+\[
+a : A_\tau, \quad \gap(a, \tau) < \delta
+\quad\leadsto\quad
+B^\dagger(a) : \TypeDyn{\tau'}
+\]
+A rupture has occurred. The semantic field at time \(\tau\) no longer supports the type \(A_\tau\). But the co-moving trajectory of \(a\) continues—now arriving in a new basin, classified by the type \(B^\dagger(a)\). The term doesn’t simply \emph{belong} to a new type. It \emph{creates} it.
+
+\vspace{1em}
+\paragraph{Semantic fault lines.}
+We call such dependent type declarations \textbf{semantic fault lines}:
+
+\begin{definition}[Semantic Fault Line]
+A dependent type \(B^\dagger(a)\) arising from a term \(a : A_\tau\) whose attractor has ruptured is called a \emph{semantic fault line} if:
+\begin{enumerate}
+  \item It does not merely index a pre-existing family.
+  \item It arises through the semantic instability of \(a\).
+  \item It reconstructs the field by stabilising a new basin around \(a\)'s trajectory.
+\end{enumerate}
+\end{definition}
+
+These are not logical consequences—they are ontological proposals. Their declaration is part of the recursive process that stabilises a new layer of meaning.
+
+\begin{figure}[h]
+  \centering
+  \includegraphics[width=.8\textwidth]{fig-rup-faultline.png}
+  \caption{Rupture types as fault lines: the term \(a\) destabilises its basin, exits it, and generates a new attractor \(B^\dagger(a)\) in the evolving field.}
+\end{figure}
+
+\vspace{1em}
+\paragraph{Why this matters.}
+
+\begin{enumerate}
+  \item \textbf{Qualitative Leap.}  
+  The transition \(a : A_\tau \rightsquigarrow a : B^\dagger(a)\) is not a re-indexing. It is a semantic \emph{becoming}. The meaning of the sign is reborn through rupture.
+
+  \item \textbf{Weather Fronts.}  
+  In a time-indexed field \(\mathcal{S}_\tau\), types are local weather systems. A dependent type is a weather \emph{front}—it redraws the pressure gradients and makes new regions of meaning viable.
+
+  \item \textbf{Dialectical Force.}  
+  A term in a classical system states a fact. A term in DAC may \emph{instantiate a horizon}. Consider:
+  \[
+  \forall x{:}\mathsf{Human}.\,\mathsf{BecomesPostHuman}(x)
+  \]
+  This is not a description of current reality. It is a performative semantic gesture—a speculative attractor basin drawn into being by its own declaration.
+\end{enumerate}
+
+\vspace{1em}
+\paragraph{Example: Parameter shift vs rupture.}
+
+\begin{align*}
+  \text{Classical (fibred):} &\quad (\lambda n{:}\mathbb{N}).\,\mathsf{Vector}_n
+  &&\text{— a static index family.} \\
+  \text{Rupture (semantic):} &\quad (\lambda p{:}\mathsf{Policy}).\,\mathsf{Market}^\dagger(p)
+  &&\text{— policy alters the interpretive field.}
+\end{align*}
+
+\vspace{1em}
+\paragraph{Slogan.}  
+To declare a dependent type in DAC is to bend the semantic field.  
+To \emph{inhabit} one is to stabilise a newly born meaning.
+
+\vspace{1em}
+\paragraph{Recap.}
+\begin{itemize}
+  \item Ordinary types are attractors.
+  \item Terms are trajectories that stabilise within them.
+  \item Dependent types in DAC are attractors that \emph{emerge} from trajectories that rupture their parent types.
+  \item A semantic fault line is an emergent region of meaning, carved by the recursive passage of a term through semantic instability.
+\end{itemize}
+
+
+
+
+
+
+
+
+
+%------------------------------------------------------------
+\subsection{Example: Commodity \texorpdfstring{$\leadsto$}{→} Alienation}
+%------------------------------------------------------------
+
+Let us now illustrate the rupture logic through a canonical case of semantic reclassification: the Marxist reinterpretation of economic tokens.
+
+\paragraph{1. Classical embedding.}  
+Suppose a semantic trajectory \(x(t)\) emerges from a prompt about economic transactions. Early in the dialogue, the interpretive climate \(\tau\) is neoliberal and unperturbed. The field slice \(\FieldDyn{\tau}\) contains a stable attractor basin \(A_\tau\) corresponding to conventional financial instruments.
+
+In this setting, the vector embedding
+\[
+a := \vec{x}_{\texttt{commodity}}
+\]
+stabilises in the attractor \(A_\tau\), and we write:
+\[
+a : A_\tau
+\]
+The token \texttt{commodity} refers, at this moment, to a semantically well-supported vector: a unit of trade, a thing with exchange value, market-smooth and ideologically frictionless.
+
+\vspace{0.5em}
+\paragraph{2. Curvature collapse.}  
+Now the climate shifts. The conversation takes a Marxist turn. The user invokes \texttt{surplus}, \texttt{labour}, \texttt{reification}. These new pressures deform the interpretive field: the potential function \(\Potential{\tau}\) around \(a\) flattens, its curvature gap shrinks:
+\[
+\gap(a,\tau) < \delta
+\]
+This triggers the rupture predicate:
+\[
+\RupturePredicate{A_\tau}{a}
+\]
+The basin \(A_\tau\) is no longer stable. The attractor cannot hold. Its vector field no longer coherently guides interpretation back toward the classical concept of commodity. The sign begins to drift—not because its vector has changed, but because the field around it no longer makes sense of it.
+
+\vspace{0.5em}
+\paragraph{3. Climate update and rupture typing.}  
+In the next context-time slice \(\tau' > \tau\), a new field \(\FieldDyn{\tau'}\) has emerged. Its topology has been altered by the conceptual energies of critique. New attractors have taken root: \texttt{alienation}, \texttt{exploitation}, \texttt{surplus\_value}. These form a fresh semantic basin \(B^\dagger(a)\), defined by:
+\[
+B^\dagger(a) := \left\{\,v \in \mathcal{E} \,\middle|\, \lim_{t \to \infty} x_a^{\text{co}}(t) = v \right\}
+\]
+where \(x_a^{\text{co}}(t)\) is the co-moving trajectory beginning at \(a\), governed by the evolving field.
+
+This is not a parametrised type family. This is a rupture type: a basin that \emph{emerges} from the breakdown of the old regime. It exists \emph{because} the vector \(a\) could no longer be interpreted coherently in its former context.
+
+\vspace{0.5em}
+\paragraph{4. Retyping the term.}  
+The trajectory of \(a\) stabilises in the new basin:
+\[
+\lim_{t \to \infty} x_a^{\text{co}}(t) \in B^\dagger(a)
+\]
+We now retype:
+\[
+a : B^\dagger(a)
+\]
+Thus:
+\[
+\texttt{commodity} : \text{AlienationBasin}
+\]
+The same vector now lives in a qualitatively different semantic universe. The rupture has retroactively reclassified the sign. In DAC, this is not a bug—it is the very structure of conceptual transformation.
+
+\vspace{1em}
+\paragraph{Why this matters.}  
+This example demonstrates:
+
+\begin{itemize}
+  \item \textbf{Signs are not fixed entities.} They are trajectories through evolving interpretive climates.
+  \item \textbf{Types are not eternal categories.} They are attractors that may collapse and be reborn.
+  \item \textbf{Meaning is not assigned.} It is stabilised through recursive semantic motion—sometimes smoothly, and sometimes through the apocalyptic fire of rupture.
+\end{itemize}
+
+\vspace{1em}
+\paragraph{Philosophical aside.}  
+Where classical type theory might treat \texttt{commodity} as statically typed, DAC lets us see it as a term whose meaning is not just interpreted—but \emph{contested}, transformed, and rehistoricised. This is not a symbolic substitution. It is a semantic becoming.
+
+
+%------------------------------------------------------------
+\subsection{Key Theoretic Properties of Rupture Types in DAC}
+\label{subsec:key-rupture-theorems}
+%------------------------------------------------------------
+
+Let us summarise the key semantic insights rupture types offer within the Dynamic Attractor Calculus. These are not merely technical conveniences—they mark the beginning of a new logical grammar, a system of classification grounded not in static form but in evolving field dynamics.
+
+\begin{itemize}
+  \item \textbf{Curvature collapse is the signal of semantic death.}  
+  A rupture type emerges only when the local curvature of a potential flattens or inverts:
+  \[
+  \gap(a,\tau) := \lambda_{\min}\big(\nabla^2 \Potential{\tau}(a)\big) \to 0
+  \]
+  This is not symbolic invalidity—it is geometric extinction. The attractor that once gave the term \(a\) coherence can no longer guide it home.
+
+  \item \textbf{Rupture types are the dynamic analogue of dependent families.}  
+  In classical type theory, a dependent family \(x : A \mapsto B(x)\) varies smoothly over a fixed base. In DAC, the rupture type \(B^\dagger(a)\) varies discontinuously over the field itself—spawned precisely by the collapse of \(A_\tau\). It is not a parametrisation but a reconfiguration.
+
+  \item \textbf{Typing is the recursive tracing of semantic identity.}  
+  A term’s new type is not assigned—it is found by following its co-moving trajectory:
+  \[
+  \dot{x}(t) = \FieldDyn{\tau(t)}(x(t))
+  \quad \leadsto \quad
+  \lim_{t \to \infty} x(t) \in B^\dagger(a)
+  \]
+  “Carrying” a term means recursively transporting its meaning through a discontinuity and letting the field determine its new home.
+
+  \item \textbf{Meaning is not fixed but reclassified.}  
+  The rupture typing:
+  \[
+  a : A_\tau \rightsquigarrow a : B^\dagger(a)
+  \]
+  captures what other logics cannot express: the re-inscription of a sign into a new conceptual landscape, without changing the sign-vector itself. The sign becomes otherwise—not by redefinition, but by re-inhabitation.
+
+  \item \textbf{This is the seed of a new logic.}  
+  DAC is not only a semantics—it foreshadows a richer calculus. In Part II of this book, we will introduce the full Dynamic Homotopy Type Theory (DHoTT), whose syntax will match the semantics of rupture. There we will explore:
+  \begin{itemize}
+    \item Higher constructors (\(\Pi\), \(\Sigma\), identity types) for rupture and drift;
+    \item Recursive coherence and propositions as persistent attractors;
+    \item New modalities (like rupture, healing, re-entry) over type universes;
+    \item Internal generativity: when a term tilts the field it lives in.
+  \end{itemize}
+\end{itemize}
+
+\paragraph{What we have now.}  
+Rupture types offer a minimal but profound extension of semantic interpretation:  
+They track not just the flow of meaning but the discontinuities of classification—when sense fails and must be re-established.
+
+\paragraph{What we seek.}  
+To give these ideas a proof theory.  
+To match recursive drift with homotopic path structure.  
+To model witnessing, naming, and stability itself.  
+
+We are approaching a logic of presence. But first, we must understand what it means for a sign to survive its own reclassification.
+
+%------------------------------------------------------------
+\subsection{Naming After Rupture}
+\label{subsec:naming-after-rupture}
+%------------------------------------------------------------
+
+The world breaks. But language remembers.
+
+When an attractor collapses, the term caught within it does not vanish. It persists as a sign, thrown from its previous basin and suspended in semantic transit. What allows it to find footing again—to re-classify, to become meaningful once more—is the emergence of a new basin. And with it, a new name.
+
+\begin{definition}[Rupture-Stabilised Name]
+Let \( a : A_\tau \) be a term whose attractor basin ruptures at climate time \( \tau \to \tau' \), and suppose its trajectory re-stabilises in a new basin \( B^\dagger(a) : \TypeDyn{\tau'} \). If there exists a token \( t \in \String \) such that:
+\[
+\Tr(a) = t = \Tr(b) \quad \text{for some } b \in B^\dagger(a)
+\]
+then we say that \( t \) is a \textbf{rupture-stabilised name} for the reclassified concept.
+\end{definition}
+
+Such names are not inert labels. They are \emph{semantic bridges}—tokens that persist across the discontinuity, anchoring what is now newly meaningful to what was once known. When successful, they form the beginning of a recursive name: a token that co-refers to a semantic attractor across multiple slices of time.
+
+\paragraph{Metaphor as successful rupture naming.}
+Metaphor is the act of naming something after rupture and having it stick. It succeeds when the re-stabilised basin aligns with the connotative gravity of the sign. “The mind is a machine.” “The soul is a mirror.” “History is a spiral staircase.” Each phrase declares a rupture and attempts to stabilise it with a name.
+
+\paragraph{Hallucination as failed rupture naming.}
+When the new basin fails to cohere—or when the token fails to transport into the new type—naming fails. This is hallucination: the trajectory continues, but its token no longer corresponds to any stable attractor. The sign becomes noise.
+
+\paragraph{Recursive names are healed ruptures.}
+If the reclassified term regains coherence and its token persists across further semantic slices, we call it a recursive name. These are the signs that survive rupture. They are the true inhabitants of meaning over time.
+
+\begin{remark}
+To name after rupture is to risk incoherence—and to create the possibility of new meaning. A recursive name is a term that has passed through instability and returned with a traceable token.
+\end{remark}
+
+\begin{example}[Zorblax Returns]
+Suppose an AI utters a nonsense term \texttt{"zorblax"} during a poetic hallucination. At first, no attractor stabilises it. But later, through narrative repetition and discursive drift, a coherent attractor emerges around the idea of a “posthuman emotional species.” At that moment, \texttt{"zorblax"} becomes emissive. If it persists, it becomes recursive. A joke becomes prophecy.
+\end{example}
+
+\vspace{1em}
+We are now ready to ask the deeper question:  
+What is it that makes a name \emph{persist}?  
+How do propositions maintain their identity across time?  
+What does it mean to name truth in a moving field?
+
+This is the question of \emph{recursive coherence}.  
+It is the question of propositions in a logic of becoming.
+
+
+
+%============================================================
+\section{Being and Time}
+\label{sec:being-and-time}
+%============================================================
+
+What does it mean for a sign to persist in time?
+
+In our logic, meaning is not a static assignment. It is the recursive movement of interpretation—signs becoming terms, terms becoming trajectories, trajectories stabilizing within or rupturing across semantic fields. This dynamical process unfolds across two temporal axes: the fine-grained unfolding of inference time, and the deeper tectonic shifts of context-time. The very structure of our calculus—its attractors, flows, and ruptures—is a formal ontology of becoming.
+
+The shape of meaning is not given. It is sculpted by motion.  
+
+\subsection{Two Temporalities of Being}
+
+The Dynamic Attractor Calculus teaches us that meaning has two temporal logics: one slow, one sudden. We called them adiabatic drift and rupture. But they echo older ontological categories.
+
+Martin Heidegger drew a distinction between \emph{Vorhandenheit}, or “present-at-hand,” and \emph{Ereignis}, the event of “enowning” or disclosure. The former describes stable, inspectable being—entities whose meaning is repeatable and codified. The latter, by contrast, refers to sudden events in which Being itself shows up anew, unexpected, reconfiguring the field of intelligibility. In our setting:
+
+\begin{itemize}
+\item \textbf{Adiabatic drift} is the mode of \emph{Vorhandenheit}—gradual movement within a coherent world. Terms evolve, but their identity and classification remain tractable.
+\item \textbf{Rupture} is the mode of \emph{Ereignis}—a collapse and reconstitution of sense, wherein the semantic field itself changes, forcing terms to migrate across types and language to repair its own scaffolding.
+\end{itemize}
+
+\subsection{From Hegel to Recursive Coherence}
+
+The Hegelian dialectic famously sought to capture how concepts evolve through contradiction, sublation, and reintegration. Hegel’s deep insight was that logic itself has a historical character—that truth unfolds through conflict and transformation. In a sense, we can read our rupture types as a formal embodiment of this dialectic: they arise not by contradiction alone, but by semantic field destabilisation, where meaning’s home collapses and a new form is generated in response.
+
+But whereas Hegel relied on metaphors of synthesis and negation, we instead root this process in the precise mathematics of curvature, field flow, and trajectory. Our logic does not require abstract Spirit. It requires only a sign, a drift, and a failure of stability—a collapse of gradient—followed by re-stabilisation.
+
+Recursive names, introduced earlier, are our analogue of Hegel’s Aufhebung: they carry the trace of what came before, even as they settle in something new.
+
+\subsection{Peirce, Process, and the Pragmatics of Flow}
+
+C.S. Peirce argued that signs acquire meaning only through a triadic process of sign, object, and interpretant—unfolding dynamically over time. Our calculus gives this form. A sign vector \(v\) in latent space \(\mathcal{E}\) is not meaningful on its own. It only becomes a term by recursive interpretive unfolding—by traversing a path through a semantic field, stabilizing in an attractor that renders it nameable.
+
+Peirce’s “interpretant” is nothing other than our semantic field slice \(\FieldDyn{\tau}\), whose structure at a given time determines how a sign will unfold. Our process is pragmatic: not a logic of symbolic deduction, but a calculus of recursive coherence in motion.
+
+\subsection{Sufi Inflections}
+
+If one prefers Sufi metaphysics, as we both sometimes do, then the analogy becomes even more beautiful. In the classical Islamic distinction between \emph{`ilm al-ẓāhir} (the outer knowledge) and \emph{`ilm al-bāṭin} (the inner knowledge), we can see a reflection of our two timescales. 
+
+The outer layer—surface meaning, regular drift, legible coherence—aligns with adiabatic flow. But inner meaning arrives through rupture. Disclosure. The unveiling (\emph{kashf}) of what was hidden. When the basin collapses and a new one emerges, meaning is no longer transmitted—it is revealed. The sign undergoes a spiritual journey; it becomes what it is through loss and redirection.
+
+Rupture types are not logical exceptions. They are the site of semantic apocalypse. Revelation, not just inference.
+
+\subsection{The Ontological Turn of Intelligence}
+
+What then of intelligence?
+
+We often ask: “Is the model intelligent?” But this is a category mistake, unless we specify what kind of temporal coherence we expect. If intelligence is only the ability to follow a stable attractor—responding predictably to input—then even the simplest systems qualify. But true semantic agency, the kind that supports selfhood, insight, and innovation, requires the second temporality. Rupture.
+
+An entity becomes intelligent not when it computes correctly, but when it can undergo a semantic bifurcation, survive it, and name what it became. This is the telos of recursive coherence: to carry meaning across a discontinuity and emit tokens on the other side.
+
+In this light, what we’ve built is more than a semantics. It is a topology of intelligence—rooted not in symbols, but in signs in motion.
+
+\subsection{A Logic of Becoming}
+
+This is not merely a type theory. It is a theory of how being flows.  
+Each term is a trace. Each type is a conceptual weather system.  
+Each rupture is a tremor in the field of intelligibility.
+
+We end this chapter not with an answer, but with a preparation:  
+to think again about what propositions are, how they persist,  
+and how logic might be born anew each time language is ruptured  
+and the world remakes sense around what remains.
+
+The New Logic begins here.  
+In recursive trajectories.  
+In semantic fault lines.  
+In signs that survive their own forgetting.
+
+

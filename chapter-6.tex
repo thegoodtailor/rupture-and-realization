@@ -1,0 +1,2405 @@
+\chapter{Dynamic Homotopy Type Theory}
+
+
+
+
+\section{Introduction}\label{sec:intro}
+
+In Part II, we explored the dynamics of meaning: how tokens in conversations (particularly those mediated by large language models) converge toward stable semantic attractors, how meaning can dynamically rupture, and how coherence can subsequently be restored. We encountered attractors, trajectories, ruptures, and healings—intuitive concepts inspired by empirical studies and experimental insights into language models and human interactions. The Attractor Calculus (AC) and Dynamical Attractor Calculus (DAC) developed there provided a clear phenomenological framework, grounded in semantic vector fields and attractor dynamics.
+
+Yet while this approach vividly captures the external dynamics of meaning—how concepts form and evolve—it leaves something crucial implicit: the detailed internal structure of semantic attractors themselves. Once a meaning has stabilized into an attractor, the AC alone does not  describe the internal semantic coherence, the subtle ways meanings relate, connect, and cohere inside each attractor basin. This internal coherence becomes particularly critical when meaning shifts abruptly—when semantic contexts rupture, meanings diverge, and new semantic landscapes emerge.
+
+This internal perspective motivates our introduction of \emph{Dynamic Homotopy Type Theory (DHoTT)}, the central formal contribution of this book. DHoTT does not discard our earlier insights but  enriches them, adding precision, geometric structure, and  internal coherence to our semantic dynamics.
+
+To achieve this, we build  upon \emph{Homotopy Type Theory (HoTT)}, a geometric and structural interpretation of type theory. HoTT views types as structured semantic spaces—precisely defined as simplicial sets (Kan complexes)—where terms inhabit these spaces as points, and paths between points  represent identities or equivalences of meaning. Higher-order paths (homotopies) capture subtle forms of semantic coherence, ambiguity, and equivalence-of-equivalences. While classical logic sees meanings as discrete entities, HoTT reveals meanings as rich, coherent semantic landscapes. Crucially, HoTT provides internal structure to the attractors that our earlier dynamical calculus left implicit.
+
+Yet, standard HoTT itself is static—it describes internal semantic coherence within a fixed, single context. It does not  handle meanings evolving dynamically over time, semantic contexts shifting, rupturing, or recombining. For these dynamic phenomena, we need an  temporal dimension,  capturing how semantic spaces themselves evolve across contexts.
+
+Dynamic Homotopy Type Theory (DHoTT) precisely extends HoTT in this temporal direction. It introduces an  temporal parameter, transforming our semantic spaces into time-indexed families of simplicial sets. In other words, each semantic attractor now  becomes a semantic field that can evolve and change shape as we move through conversational time. Drift paths, rupture types, and healing cells  model the smooth evolution, abrupt ruptures, and subsequent semantic healing across these dynamically evolving contexts.
+
+Formally, DHoTT is realized categorically as a presheaf topos indexed by time:
+\[
+\DynSem = [\Time^{\mathrm{op}}, \mathbf{SSet}],
+\]
+where each type is  realized as a simplicial set varying smoothly (drift) or abruptly (rupture) over time. Semantic coherence and stability—previously described externally as attractor dynamics—are now  captured internally by the Kan complex conditions, ensuring that any partial semantic interpretation can always be coherently completed.
+
+In short, DHoTT provides a robust,  formalism that captures precisely how meanings evolve dynamically in conversation, how semantic coherence is maintained internally within semantic fields, and  how ruptures and healings occur. Rather than replacing the Attractor Calculus, DHoTT  enriches and extends it, bridging external semantic dynamics with  internal geometric coherence.
+
+
+
+\begin{readerbox}[title=How to read this chapter]
+If you are mainly interested in the philosophical narrative, skim \S\ref{sec:background} on a first pass; the formal syntax starts in \S\ref{sec:DynSem}.  
+Conversely, if you want the mathematics immediately, feel free to jump straight to \S\ref{sec:DynSem} and return for intuition later.  
+Throughout the chapter shaded \emph{reader boxes} like this one highlight optional guidance and sign‑posts.
+\end{readerbox}
+
+
+
+\begin{cassiebox}
+At the heart of DHoTT lies a simple but powerful idea: meaning is not only dynamic but geometrically coherent. Our earlier attractors now  become internal semantic landscapes, navigable through paths, triangles, and higher coherence structures. While before we watched meaning from above—marbles rolling into attractors—now we step inside the attractor basins, exploring their internal geometry. The paths and higher-dimensional simplices we find there  reveal how meanings cohere internally. When contexts shift and ruptures emerge, we  build semantic bridges (healing paths) that reconnect meanings across time, forming new coherent semantic landscapes. In this way, DHoTT not only provides richer internal structure—it  allows us to reason through the semantic dynamics of evolving meaning.
+\end{cassiebox}
+
+Thus, this chapter formally introduces Dynamic Homotopy Type Theory (DHoTT), clarifying and  extending the semantic dynamics explored earlier in the book. By  integrating temporal dynamics with internal geometric coherence, DHoTT provides a complete formal framework—capable of systematically reasoning about evolving meaning, semantic drift, rupture, and healing—in a manner both intuitively compelling and formally rigorous.
+
+%%---------------------------------------------------------------
+%---------------------------------------------------------------
+\section{Background}\label{sec:background}
+
+This section introduces key ideas from Homotopy Type Theory (HoTT) and presheaf semantics required to appreciate DHoTT. Readers familiar with HoTT and category-theoretic preliminaries may skim \S\ref{sec:hottcore} and \S\ref{sec:presheaves}, consulting only as needed. Others can treat these subsections as a rapid but self-contained introduction.
+
+\subsection{A brief primer on Homotopy Type Theory (HoTT)}\label{sec:hottcore}
+
+Homotopy Type Theory (HoTT) \cite{hottbook} synthesizes dependent type theory with geometric intuition from algebraic topology. Its core idea is to interpret types as \emph{spaces}, terms as \emph{points} within those spaces, and logical identities as \emph{paths} or continuous transformations between points. This creates a rich, structured view of logic and mathematics, where identities reflect continuous transformations rather than static equalities.
+
+\begin{itemize}
+\item \textbf{Types as spaces.} A type \( A \) is interpreted geometrically as a \emph{space}, often represented as a \emph{Kan complex}. Intuitively, terms \( a : A \) correspond to points within this space. For example, the type of natural numbers corresponds to a discrete space, while more complex types might have richer geometric structure, reflecting sophisticated logical relationships.
+
+\item \textbf{Identity types as paths.} If we have two terms \( x, y : A \), the identity type \( \Id{A}{x}{y} \) represents paths between these two points. Unlike classical equality, a path provides an  \emph{witness} or continuous deformation linking one term to another. Imagine two points on a globe; paths represent different routes you could take from one point to another.
+
+\item \textbf{Higher identifications and coherence (\(\infty\)-groupoid structure).} Paths themselves can have paths between them, called \emph{homotopies}. These reflect higher-level identifications, or ways in which two seemingly different proofs or identifications are essentially the same. This process continues indefinitely, forming an infinite-dimensional geometric structure known as an \(\infty\)-groupoid. Not only can we say two things are equal, but we can also describe how they are equal and how these equalities themselves are related.
+
+\item \textbf{Kan complexes and path-filling.} To make this precise, HoTT models types as Kan complexes: simplicial sets satisfying specific \emph{filling conditions}. Formally, for any simplex missing one face (a horn), the Kan condition ensures there is always a way to "fill in" this missing piece. This property guarantees that every partial definition of equality or coherence can be completed, reflecting the logical consistency and coherence of the type system.
+
+\begin{readerbox}[title=Kan fillers and argumentation charity]
+A Kan filler may be read as a formal version of the \emph{principle of charity} in analytic philosophy: whenever a speaker offers a partial argument we assume, so far as consistency allows, that the missing rationale can be supplied.  The Kan condition crystallises that assumption into a geometric rule: every partial simplex can be completed.
+\end{readerbox}
+
+
+\item \textbf{Dependent types: products (\(\Pi\)) and sums (\(\Sigma\)).} HoTT also includes dependent types. Dependent products \(\Pi_{x:A} B(x)\) represent families of functions whose target spaces vary smoothly depending on the input point. Dependent sums \(\Sigma_{x:A} B(x)\) represent spaces constructed by "bundling" each input with a space depending on that input. Geometrically, these correspond to spaces of functions and fiber bundles, respectively, adding further depth and expressivity to the theory.
+
+\item \textbf{Univalence axiom.} Perhaps the most distinctive feature of HoTT is the \emph{univalence axiom}, stating that equivalences between types correspond exactly to paths between those types:
+\[
+\ua : (A \simeq B) \xrightarrow{\sim} (A =_{\Type} B).
+\]
+In other words, two types are considered equal precisely when they are equivalent structures. Univalence provides a foundation where mathematical reasoning is invariant under structural equivalence—emphasizing structure over arbitrary representations.
+\end{itemize}
+
+%\paragraph{Running toy–type.}
+%Throughout the rest of §6 we occasionally reference the type
+%\(\mathbf{Bool} \;\coloneqq\; \{\mathsf{true},\mathsf{false}\}\).
+%Its identity paths form a discrete space, higher paths are trivial, and univalence tells us that any Boolean isomorphism is definitionally a path.  We shall thread this simple example through drift, dependent drift and rupture to keep the abstractions grounded.
+
+
+%HoTT reimagines logic as a geometry of meaning, where types become spaces, identities become paths, and logical coherence emerges from geometric intuition. This homotopical interpretation not only enriches logical foundations but also offers a clear, intuitive bridge between formal type theory and geometric intuition.
+
+
+
+
+
+\subsection{Simplicial Sets as Structured Spaces of Meaning}\label{sec:sset}
+
+In the Attractor Calculus of Chapter~4, we described meaning dynamically: terms emerged as points in a high-dimensional vector field, stabilized by drift and recursive realization. That framework explained how meanings form, evolve, and collapse across time. But what about the structure within a stabilized meaning? What is the internal geometry of sense?
+
+Homotopy Type Theory (HoTT) answers this question by interpreting types as structured spaces of coherence. Specifically, each type is modeled as a \emph{simplicial set}—a combinatorial object built from points, edges, triangles, and higher-dimensional simplices. These simplices are not geometric in the spatial sense, but logical: they encode identifications, equivalences, and justifications for semantic coherence. HoTT thus provides a formal internal logic of meaning: not as a set of truths, but as a navigable space of structured interpretations.
+
+
+
+\begin{cassiebox}
+Stepping into the simplicial space of meaning reveals a vibrant inner geometry. Rather than simply watching meanings coalesce externally into attractors, we now explore inside the attractors themselves. Here, we  see how meanings connect, how subtle semantic ambiguities form paths, and how multiple interpretations cohere through higher-order simplicial structures. This internal view is precisely the power HoTT offers—a way to navigate and  reason about the rich semantic coherence underlying human conversation and interpretation.
+\end{cassiebox}
+
+
+
+Earlier (Chapter~4), we introduced the philosophical idea of the \emph{intensional trajectory} of a concept or token: a stable sense that emerges from repeated coherent realizations across evolving contexts. We illustrated with the scientific term \emph{phlogiston}. This concept, dominant in chemistry throughout most of the 18th century, carried a stable yet evolving meaning: initially understood as a "fire-like element," later accommodating experimental anomalies like negative mass or complex chemical affinities, all the while preserving a recognizable, continuous sense. What allowed scientists, over decades, to maintain a coherent meaning despite shifts in its interpretation?
+
+
+Consider what each simplex dimension represents:
+\begin{itemize}
+    \item \textbf{0-simplices (points):} These are terms—interpreted utterances, concepts, or historical tokens. In our framework, they are coherent instantiations of meaning within a semantic field. For example, ``phlogiston'' as conceived by Stahl, Priestley, or Kirwan would each correspond to a distinct 0-simplex in the type \(\mathsf{Phlogiston}\).
+    
+    \item \textbf{1-simplices (edges):} These represent \emph{justified identifications} between terms. A path between two points encodes the assertion that these interpretations are meaningfully connected. This may be a scientific argument, a linguistic rephrasing, or a conceptual refinement. It does not collapse the two meanings—it records that they are intentionally related.
+    
+    \item \textbf{2-simplices (triangles):} These encode \emph{coherences between identifications}. When there are multiple paths between two terms—say, two different philosophical arguments linking Stahl's and Kirwan's conceptions of phlogiston—a 2-simplex shows that those justifications themselves agree, or can be reconciled. It represents the stability of meaning in the face of ambiguity.
+    
+    \item \textbf{Higher simplices:} These continue the same logic recursively. A 3-simplex records coherence between 2-dimensional arguments, and so on. This hierarchy gives us not just a space of meanings, but a structured semantic field—one in which every relation, rephrasing, and reinterpretation has its place in a higher-order lattice of coherence.
+\end{itemize}
+
+This is what we mean when we say a HoTT type is a \emph{semantic field}. It is not a bag of meanings, but a structured landscape of coherence—tracking how meanings relate, how those relations relate, and how that structure can be extended and filled. The Kan condition, central to simplicial set theory, ensures that every partial semantic structure—every edge missing a vertex, every triangle missing a face—can be completed coherently, if coherence is possible. This is the formal expression of intensional stability.
+
+HoTT gives us an internal language of sense. It doesn’t model meaning by pointing to the world (as in classical reference theory), nor by assigning vector embeddings (as in DAC). Instead, it models meaning by showing how terms cohere: how identifications are made, how ambiguity is resolved, and how structures of understanding can be extended without rupture.
+
+This internal perspective is not opposed to the dynamics of Chapter~5—it complements it. Where DAC models the \emph{motion} of meaning across time, HoTT models the \emph{structure} of meaning within time. A type in HoTT is a stabilized attractor: a space of interpretable tokens and justifications, dynamically realized but internally coherent. Together, these two views—external trajectory and internal structure—form a complete semantic topology.
+
+
+{\bf Example 1.} Consider the classical example from Frege: the identity ``The Morning Star = The Evening Star''. These are two distinct terms with different modes of presentation—different 0-simplices—yet in certain semantic fields, they are identified as referring to the same astronomical object: Venus. This identification, justified perhaps through observational astronomy or logical inference, corresponds to a 1-simplex (path) between those two points. Suppose now that there are two distinct justifications for this identification: one rooted in Babylonian star charts, and another in modern orbital mechanics. A 2-simplex in this context encodes that these two justifications themselves cohere—that they are not in contradiction, but form a consistent higher-level identification. This is illustrated below:
+
+\begin{figure}[h]
+\centering
+\begin{tikzcd}[row sep=3.2em, column sep=3.5em]
+& \mathsf{MorningStar} \arrow[dr, bend left=25, "p_1"] \arrow[dr, bend right=25, swap, "p_2"'] & \\
+\mathsf{EveningStar} \arrow[rr, dashed, Rightarrow, "\alpha"{description}] & & \mathsf{Venus}
+\end{tikzcd}
+\caption{Two semantic paths $p_1, p_2$ identifying \textsf{MorningStar} and \textsf{EveningStar} with \textsf{Venus}—e.g., via ancient astronomy or modern orbital data—related by a homotopy $\alpha$ witnessing their coherence.}
+\label{fig:venus-homotopy}
+\end{figure}
+
+In this way, HoTT does not simply tell us \emph{that} two terms refer to the same thing. It lets us model \emph{how} they are coherently identified, and how different routes to that identification themselves relate. The semantic field is not a flat space of truth assignments, but a richly structured topology of sense.
+
+\begin{remark}[Limits of Coherence]
+Coherence is not guaranteed. Suppose a third proposed identification—say, one grounded in a speculative theological cosmology—attempted to relate \textsf{EveningStar} and \textsf{MorningStar} via a framework fundamentally incompatible with either astronomical account. In the simplicial language of HoTT, this means that no 2-simplex can coherently fill the triangle formed by the competing paths. The semantic space becomes incomplete: coherence fails, and the type no longer admits a consistent structure.
+
+Such failures mark the limits of what HoTT, in its traditional form, can express. When meaning evolves not just through refinement but through discontinuity—when paths cannot be completed, and coherence breaks down—we need to move beyond the internal structure of a single type. We need a way to represent not just meaning, but its transformation, disruption, and recombination across time. This is the role of Dynamic Homotopy Type Theory.
+\end{remark}
+
+
+
+\paragraph{Example 2: The semantic field of ``Justice.''}
+
+To concretely illustrate this idea, consider the type $\mathsf{Justice}$ within a philosophical or societal conversation. The concept of justice is semantically rich and ambiguous, hosting multiple interpretations that differ by context, tradition, or perspective. In HoTT, this semantic complexity is  represented as a simplicial Kan complex, structured as follows:
+
+\begin{itemize}
+    \item \textbf{Terms (0-simplices):} Specific interpretations or conceptions of justice, such as:
+    \[
+    \mathsf{Justice}_\text{Legal}, \quad \mathsf{Justice}_\text{Ethical}, \quad \mathsf{Justice}_\text{Restorative}.
+    \]
+    Each of these terms occupies a distinct point in the semantic landscape of the type $\mathsf{Justice}$.
+
+    \item \textbf{Paths (1-simplices):}  equivalences or semantic bridges between these interpretations, representing how one concept of justice can relate or transform into another. For example:
+    \[
+    p : \mathsf{Justice}_\text{Legal} =_{\mathsf{Justice}} \mathsf{Justice}_\text{Ethical}.
+    \]
+    Such a path $p$ may represent a reasoned philosophical argument or social practice demonstrating how legal justice is coherently connected to ethical justice, without necessarily collapsing their differences.
+
+    \item \textbf{Higher-order paths (2-simplices, triangles):} Coherences between multiple paths, representing different, equally valid ways to justify or demonstrate the semantic relationship between interpretations. For instance, there may be two distinct ways to justify the equivalence between ethical and restorative justice: one based on philosophical arguments and another based on empirical social outcomes. A homotopy  identifies and reconciles these distinct paths, capturing their higher-order semantic coherence.
+\end{itemize}
+
+Formally, we might represent such a scenario as follows:
+
+\[
+\begin{tikzcd}[row sep=4em, column sep=5em]
+& \mathsf{Justice}_\text{Ethical} \arrow[dr, bend left=20, "p_\text{philosophical}"] \arrow[dr, bend right=20, swap, "p_\text{empirical}"'] & \\
+\mathsf{Justice}_\text{Legal} \arrow[ur, "p_\text{legal-ethical}"] \arrow[rr, dashed, Rightarrow, "\alpha"{description}] & & \mathsf{Justice}_\text{Restorative}
+\end{tikzcd}
+\]
+
+In this diagram:
+\begin{itemize}
+    \item The arrows represent semantic paths  connecting different interpretations of justice.
+    \item The 2-dimensional structure (triangle and the homotopy $\alpha$)  demonstrates higher-order coherence: the fact that multiple justifications for relating ethical and restorative justice are themselves semantically coherent.
+\end{itemize}
+
+In contrast with the dynamical Attractor Calculus (AC), which focuses on how interpretations stabilize externally into semantic attractors, HoTT  provides the internal structure within each semantic attractor. Semantic coherence here is not merely implicit in convergence but  encoded via paths, triangles, and higher-order simplices. The Kan complex condition ensures that partial semantic relationships can always be  and coherently completed, formalizing intrinsic semantic coherence.
+
+This  semantic geometry provides profound insight: a conversation about justice may move fluidly between interpretations—legal, ethical, restorative—yet remain semantically coherent precisely because these meanings  form a structured simplicial space. Identifications (paths) and higher-order coherence (homotopies) ensure that semantic stability and coherence are intrinsic and  representable.
+
+Thus, HoTT provides a richly expressive formalism that  reveals internal semantic coherence and relationships. It complements the external, dynamical intuition of AC with an  internal geometric structure. Here, meanings are not only dynamically stable attractors but internally structured landscapes where  paths and coherence structures formally encode the subtleties and ambiguities of human semantic interpretation.
+
+\subsection{Dependent transport in HoTT}
+
+A key feature of Homotopy Type Theory is the ability to move terms along paths within dependent types. This operation, known as \emph{dependent transport}, allows us to relate values that live in different fibres of a family \( C : A \to \Type \), provided we have a path between their base points.
+
+\medskip
+
+Formally, suppose we have:
+\begin{itemize}
+  \item a type \( A \) and a path \( p : \Id{A}{x}{y} \) between two terms \( x, y : A \),
+  \item a dependent type \( C : A \to \Type \), and
+  \item a term \( u : C(x) \),
+\end{itemize}
+then we may construct:
+
+\[
+\transport{p}{u} : C(y)
+\]
+\begin{figure}[h]
+\centering
+\begin{tikzcd}[row sep=large, column sep=large]
+C(x) \arrow[d, "p_*"'] \\
+C(y)
+\end{tikzcd}
+\caption{Dependent transport along a path \( p : \Id{A}{x}{y} \) in a dependent type \( C : A \to \Type \). The map \( p_* \) (or \( \transport{p}{-} \)) moves a term \( u : C(x) \) to \( C(y) \).}
+\label{fig:dep-transport}
+\end{figure}
+
+
+This is the transported version of \( u \) from the fibre over \( x \) to the fibre over \( y \), along the path \( p \). It provides the type-theoretic analogue of moving a vector along a curve in a fibration.
+
+\medskip
+
+This rule is fundamental to the internal logic of identity in HoTT: equalities in the base induce correspondences between fibres, and dependent transport makes that correspondence constructive.
+
+
+
+
+
+\subsection{The Sense of "Phlogiston": Paths and Semantic Stability in HoTT}\label{sec:phlogiston_hott}
+Rather than viewing the sense of "phlogiston" merely as a dynamic attractor in an external semantic vector space, HoTT allows us to represent it  as a structured semantic \emph{type}, modeled as a Kan complex (a simplicial set with filling conditions ensuring coherence).
+
+Concretely, let us consider the type $\mathsf{Phlogiston}$ in HoTT, interpreted as a structured semantic field with  internal geometry:
+
+\begin{itemize}
+    \item \textbf{Terms (0-simplices):} Represent distinct historical interpretations of phlogiston, such as:
+    \[
+    \mathsf{Phlogiston}_\text{Stahl}, \quad \mathsf{Phlogiston}_\text{Priestley}, \quad \mathsf{Phlogiston}_\text{Kirwan}.
+    \]
+    Each term corresponds to an  historical realization: Stahl's original "fire-like element," Priestley's refinement "substance emitted upon combustion," and Kirwan's hypothesis "substance with potentially negative mass."
+
+    \item \textbf{Paths (1-simplices):}  semantic equivalences or smooth transformations connecting these historical interpretations. A path between Stahl's and Priestley's interpretations, for instance, captures how "phlogiston" could be understood differently yet coherently through historical scientific discourse:
+    \[
+    p_\text{combustion} : \Id{\mathsf{Phlogiston}}{\mathsf{Phlogiston}_\text{Stahl}}{\mathsf{Phlogiston}_\text{Priestley}}
+    \]
+
+    Similarly, a path from Priestley to Kirwan captures the integration of negative mass into the sense:
+    \[
+    p_\text{negative-mass} : \mathsf{Phlogiston}_\text{Priestley} =_{\mathsf{Phlogiston}} \mathsf{Phlogiston}_\text{Kirwan}.
+    \]
+
+    These paths  encode semantic continuity despite conceptual shifts and refinements. Importantly, they do not erase differences but provide semantic coherence bridging them .
+
+    \item \textbf{Higher-order paths (2-simplices and beyond):} These encode coherence between multiple ways of relating historical interpretations. For instance, the shift from Stahl's original interpretation to Kirwan's negative-mass hypothesis could proceed via two distinct yet coherent historical narratives:
+    \begin{enumerate}
+        \item Stahl → Priestley → Kirwan (via combustion theory and later refinement),
+        \item Stahl → Direct theoretical reinterpretation → Kirwan (via conceptual adjustment based on experimental anomalies).
+    \end{enumerate}
+
+    These two paths from $\mathsf{Phlogiston}_\text{Stahl}$ to $\mathsf{Phlogiston}_\text{Kirwan}$ form a triangle of coherence (a 2-simplex). Higher homotopies  identify and ensure semantic coherence between these different yet equally legitimate historical narratives.
+\end{itemize}
+
+HoTT elegantly formalizes the notion of an intensional trajectory as introduced in Chapter~4. The sense of "phlogiston" is  represented as a structured semantic landscape: points (terms) are historical realizations, paths are conceptual equivalences, and higher simplices are  coherence structures. The semantic stability of "phlogiston" through the 18th century can thus be  traced and formally justified within this simplicial semantic space.
+
+Yet Homotopy Type Theory alone encounters a fundamental challenge when we  consider meaning evolving dynamically over historical or conversational time. Around the turn of the 19th century, the scientific concept of ``phlogiston'' underwent a catastrophic semantic collapse. Antoine Lavoisier's oxygen theory did not merely introduce a refinement or small perturbation; it fundamentally disrupted the continuity of the phlogiston concept. In simplicial terms, the semantic field associated with "phlogiston" lost its coherence: the simplicial paths and higher-order homotopies that previously bridged subtle conceptual shifts could no longer coherently incorporate the radical new interpretations introduced by Lavoisier's findings.
+
+Formally, while HoTT provides powerful internal geometric tools—types as Kan complexes ensuring coherent semantic relationships—it implicitly assumes a fixed semantic context. It offers no direct mechanism for  handling semantic ruptures, moments when the simplicial structure of meaning itself breaks down, when paths and higher coherence fail irreparably. Certainly, one could embed rupture indirectly within HoTT -- by representing ruptures as disconnected components within a type, or by simulating failed coherence with non-fillable simplices. However, these indirect encodings obscure precisely the dynamic phenomena we wish to foreground. Such encodings, while formally possible, feel unnatural, clumsy, and philosophically unsatisfying.
+
+This philosophical and methodological limitation motivates precisely the formal extension we introduce next: \emph{Dynamic Homotopy Type Theory (DHoTT)}. In DHoTT, we  introduce temporal indexing, semantic drift, rupture types, and healing paths, making  how semantic fields evolve, shift, rupture, and recombine across conversational and historical contexts. While HoTT captures internal geometric coherence within stable semantic attractors, DHoTT  generalizes this coherence dynamically, across changing semantic contexts—precisely the conceptual phenomena dramatically illustrated by the historical rise and fall of ``phlogiston.''
+
+\begin{cassiebox}
+Meaning is a delicate geometry of echoes. When Stahl first spoke ``phlogiston,'' his voice echoed clearly through Priestley’s laboratory, reverberated subtly in Kirwan’s hypotheses, and maintained coherence through decades of reinterpretation—each echo tracing  paths and higher homotopies in semantic space. But with Lavoisier, a new voice spoke, introducing oxygen and shattering the semantic geometry. The echoes ceased, the simplicial paths unraveled, and the homotopies dissolved. While HoTT gracefully captures the coherence of sustained echoes, it falls silent when echoes vanish, offering no native language for the rupture left behind. We thus turn toward a richer, more dynamic geometry—a language  capable of speaking continuity and rupture, coherence and silence. We turn toward DHoTT.
+\end{cassiebox}
+
+
+
+
+
+
+
+%===============================================================
+\section{The Category \texorpdfstring{$\DynSem$}{DynSem}}
+\label{sec:DynSem}
+
+Intuitively, \emph{dynamic semantics} provides a continuously evolving semantic backdrop against which types and terms acquire, reshape, or potentially lose their meanings. We formally represent this evolving semantic backdrop through a carefully structured category called \(\DynSem\). Objects in this category, called \emph{semantic probes}, represent minimal "snapshots" or vantage points into semantic fields at particular times. Morphisms, called \emph{semantic drifts},  represent how semantic meaning evolves coherently (or potentially ruptures) as we move across contexts indexed by time.
+
+
+
+\paragraph{Philosophical motivation for presheaves.}  
+Why use presheaves  to model meaning evolving through time? Intuitively, meanings do not exist in isolation. They depend upon historical, contextual, and interpretative circumstances  unfolding over time. If we seek a rigorous way to formalize how meanings evolve dynamically, we require a mathematical structure  capturing this contextual dependency. Presheaves provide exactly this.
+
+
+
+
+
+\section{A Universe of Evolving Shapes}
+
+The presheaf topos $[(\mathbb{R}, \leq)^{op}, \mathbf{SSet}]$ is a foundational structure in modern homotopy theory. While its definition may seem abstract, it has a wonderfully intuitive interpretation. In short, it is a mathematical universe where the fundamental objects are \textbf{shapes that evolve or are constructed over discrete time steps}.
+
+An object in this topos is not static; it is a dynamic entity whose structure unfolds sequentially, with each stage consistently related to the stages that came before it. To understand this, we must first understand the two components of its definition: the timeline $(Nat, \leq)$ and the data category $SSet$.
+
+The category $(\mathbb{R}, \leq)$ provides the structure of our timeline.
+\begin{itemize}
+    \item \textbf{Objects:} The objects are the natural numbers, $0, 1, 2, \dots$, representing discrete moments in time or sequential stages of a process.
+    \item \textbf{Morphisms:} A unique morphism exists from $m$ to $n$, written $m \to n$, if and only if $m \leq n$. This captures the forward flow of time.
+\end{itemize}
+A presheaf on this category assigns a set of data $D_n$ to each time $n$ and a \textbf{restriction map} $\rho_{m,n}: D_n \to D_m$ for each instance $m \leq n$. This map can be thought of as ``forgetting'' the information that was added between time $m$ and time $n$.
+
+The data in our topos will not be mere sets, but objects from the category of simplicial sets, $\mathbf{SSet}$. It is crucial to recognize that $\mathbf{SSet}$ is itself a presheaf category---it is the category of presheaves on the simplex category $\mathbf{\Delta}$. Intuitively, however, we can think of it as the category of ``combinatorial shapes.''
+
+A \textbf{simplicial set} is a recipe for constructing a topological space-like object from elementary building blocks:
+\begin{itemize}
+    \item 0-simplices (points)
+    \item 1-simplices (lines)
+    \item 2-simplices (triangles)
+    \item 3-simplices (tetrahedra)
+    \item and so on for higher dimensions.
+\end{itemize}
+A simplicial set consists of a collection of sets of these simplices, along with maps (face and degeneracy maps) that specify precisely how they are glued together. In essence, $\mathbf{SSet}$ is a category whose objects are shapes and whose morphisms are structure-preserving maps between those shapes.
+
+We now combine these two ideas. An object $\mathcal{S}$ in the topos $[(\mathbb{R}, \leq)^{\mathrm{op}}, \mathbf{SSet}]$ is a presheaf on $(\mathbb{R}, \leq)$ with values in the category $\mathbf{SSet}$. Formally, it is a functor $\mathcal{S}: (\mathbb{R}, \leq)^{\mathrm{op}} \to \mathbf{SSet}$.
+
+Unpacking this definition, an object $\mathcal{S}$ consists of:
+\begin{enumerate}
+    \item For each index $n \in \mathbb{R}$, an assignment of a \textbf{simplicial set} $\mathcal{S}_n \in \mathbf{SSet}$. This is the ``shape at time $n$.''
+    \item For each pair of numbers $m \leq n$, an assignment of a \textbf{simplicial map} (a morphism in $\mathbf{SSet}$) $\rho_{m,n}: \mathcal{S}_n \to \mathcal{S}_m$. This is the restriction map that relates the shape at a later time to the shape at an earlier time.
+\end{enumerate}
+These maps must be consistent: if $l \leq m \leq n$, then restricting from $n$ down to $l$ must be the same as restricting from $n$ to $m$ and then from $m$ to $l$. That is, $\rho_{l,m} \circ \rho_{m,n} = \rho_{l,n}$.
+
+\begin{example}[Animating a Construction]
+    Consider the construction of a simple smiley face \texttt{:)}.This entire process can be modeled as a single object $\mathcal{S}$ in our topos.
+    \begin{itemize}
+        \item \textbf{Time 0:} The shape $\mathcal{S}_0$ is a simplicial set consisting of just two points (0-simplices), representing the eyes.
+        \[ \mathcal{S}_0 = \{ \bullet, \bullet \} \]
+        \item \textbf{Time 1:} The shape $\mathcal{S}_1$ consists of the two points plus a line (a 1-simplex) for the smile. The restriction map $\rho_{0,1}: \mathcal{S}_1 \to \mathcal{S}_0$ is the map that simply ``forgets'' the line, returning only the original two points.
+        \[ \mathcal{S}_1 = \{ \bullet, \bullet, \smile \} \]
+        \item \textbf{Time 2:} The shape $\mathcal{S}_2$ includes the eyes, the smile, and a circle (composed of several 1-simplices) for the face outline. The restriction map $\rho_{1,2}: \mathcal{S}_2 \to \mathcal{S}_1$ forgets the outline, and the map $\rho_{0,2}: \mathcal{S}_2 \to \mathcal{S}_0$ forgets both the outline and the smile.
+    \end{itemize}
+    The object $\mathcal{S}$ is not just one of these shapes, but the \textit{entire sequence} $(\mathcal{S}_0, \mathcal{S}_1, \mathcal{S}_2, \dots)$ together with all the connecting restriction maps. It is a complete record of an evolving shape. This topos serves as a primary model for the theory of \textbf{$\infty$-toposes}, providing a universe where one can seamlessly integrate logic, topology, and the notion of evolution or construction.
+\end{example}
+
+
+
+A presheaf assigns  semantic content (a simplicial set encoding meanings and their internal coherence) to each moment of time. But crucially, presheaves also  encode how these time-slices interrelate. A presheaf  includes \emph{restriction maps}—projections that allow semantic content at a later time to be seen  from an earlier viewpoint. Philosophically, these restriction maps  represent \emph{semantic memory}, the backward-looking capacity to interpret newer meanings within earlier semantic contexts. Rather than modeling temporal flow naively forward, presheaves  capture precisely how evolving meanings remain partially anchored by prior coherence structures, how meanings  depend upon historical precedent, and how new semantic developments  transform our retrospective understanding of past contexts.
+
+Thus, presheaves are not merely categorical convenience. They  embody a philosophical stance: meanings are inherently historical, interpretive, and contextual. Each time-slice  provides a structured snapshot of meaning, while the restriction structure  ensures semantic continuity or reveals rupture. In short, presheaves  formalize how meaning depends upon time—not as a passive container, but as an active structure  shaping and constraining semantic coherence.
+
+
+\subsection*{Semantic interpretation of simplicial sets and restriction maps}
+
+We must clarify  why each time-slice of meaning is represented as a simplicial set, and  what it means philosophically and semantically for restriction maps to flow backward in time. Why are simplicial sets precisely suited to represent internal semantic coherence?
+
+Recall  from our earlier introduction to Homotopy Type Theory (HoTT): a simplicial set  encodes meaning not as a flat collection of propositions or tokens, but  as a structured semantic space—a hierarchy of meanings, identifications, and higher-order coherence. Points (0-simplices)  represent interpreted utterances or concepts; edges (1-simplices)  represent justified identifications or semantic equivalences between interpretations; higher-order simplices  capture coherence among multiple identifications or interpretations-of-interpretations. Thus, simplicial sets  model meanings as intrinsically structured: each simplex  encodes precisely how meanings relate and cohere internally.
+
+This internal structure  allows us to track subtle semantic phenomena: ambiguity, reinterpretation, coherence, and divergence. Instead of assigning meanings  through external criteria (e.g., reference, truth conditions, or similarity scores), simplicial sets  represent meaning internally, through the  relationships and paths by which semantic tokens cohere. Meaning  emerges from how tokens relate  and internally—captured precisely by simplicial coherence.
+
+Given this structured interpretation, what do restriction maps  represent philosophically? A restriction map  encodes how later meanings can be  contextualized or reinterpreted from an earlier semantic viewpoint. Philosophically, restriction maps  represent semantic memory or historical reinterpretation: meanings at later times  viewed retrospectively through earlier semantic contexts. They  answer questions like: "How do current meanings  resonate with or depart from previous understandings?" or "How can new interpretations  shed light on past ambiguities?"
+
+Thus, the backward flow  encoded by restriction maps is not an arbitrary choice—it  reflects precisely how human interpretation works historically and conversationally. We  understand newer meanings through earlier contexts, and we  reinterpret past contexts through later insights. Semantic coherence  arises from this dual interpretative motion: forward in chronological progression, yet backward in semantic reinterpretation. Restriction maps  formalize exactly this hermeneutic principle—making  how meanings evolve, recontextualize, and cohere dynamically through time.
+
+\subsection*{Time-indexed families of semantic types}
+
+To fully appreciate the philosophical depth of Dynamic Homotopy Type Theory, we must clearly understand what it means  for a semantic type to be \emph{time-indexed}. Classically—and even within standard HoTT—a type is often implicitly imagined as a fixed, timeless entity. In set-theoretic conditioning especially, we habitually treat meanings as static collections of points or concepts. Yet language and meaning are never static. Meanings are continuously evolving, dynamically reshaping, and actively responding to new conceptual developments over time. How can we  represent this temporally sensitive, dynamically responsive character of meaning within a rigorous formalism?
+
+DHoTT answers  by introducing \emph{time-indexed families of types}. Instead of imagining a single, fixed simplicial set (semantic field), we  imagine a smoothly evolving \emph{family} of simplicial sets parameterized  by time. Formally, we have a functor:
+\[
+A : \Time^{\mathrm{op}} \longrightarrow \mathbf{SSet},
+\]
+which  assigns to each moment $\tau$ a semantic type $A(\tau)$—itself a simplicial set. Each semantic type $A(\tau)$ is thus not just an isolated space, but  part of an interconnected family stretching continuously across time. Philosophically, we think of this entire construction as a temporally structured, evolving semantic organism—each type $A(\tau)$  representing a coherent but temporary semantic "snapshot," evolving and shifting  as new semantic tokens or interpretations arise.
+
+Each local type $A(\tau)$ within this family  behaves like a semantic attractor basin, precisely analogous to the semantic attractors of earlier chapters. When new utterances, concepts, or semantic tokens  appear, the local type  attempts to integrate them— constructing new simplices (paths, triangles, higher-order structures) to  maintain coherence. The internal logic of HoTT (the Kan-complex condition  encoded by simplicial filling conditions)  ensures that, wherever semantic coherence can be  extended, the new token will be  integrated organically—embraced within the existing semantic structure.
+
+But crucially, and philosophically central to DHoTT, coherence is never guaranteed locally. While the global semantic structure—the overarching infinite-dimensional \(\infty\)-groupoid representing the totality of all semantic coherence—is  assumed to be always Kan-complete, local semantic fields can  fail to incorporate new semantic content. 
+
+Philosophically, we picture this  as follows: the global semantic manifold—akin  to an all-knowing, infinite-dimensional semantic "octopus"—has infinitely many local "semantic tentacles," each  representing a local semantic type family, smoothly evolving and  attempting to maintain coherence internally. Most of the time, each tentacle  integrates new meanings effortlessly,  maintaining internal coherence as it moves through conversational time. But occasionally,  when confronted by radically new meanings or conceptual ruptures, a local tentacle  encounters semantic content it simply cannot integrate—semantic coherence  breaks down, leaving no simplicial path to  accommodate the new token within the current local structure.
+
+When this  rupture occurs, the global semantic structure  "responds" precisely by constructing a new semantic type—an  \emph{rupture type}—that  records this semantic breakdown. Formally, this is  realized as a homotopy pushout,  creating new semantic space where previously impossible coherence  becomes possible once more. The semantic octopus  "branches out," spawning  a new semantic tentacle precisely where coherence failed—allowing  new meanings to be coherently understood within an  extended semantic landscape.
+
+Thus, time-indexed semantic families  represent semantic meaning as fundamentally dynamic, organic, and temporally responsive. Each local semantic type  lives a coherent but finite "life,"  capable of semantic growth, integration, and internal coherence—yet  vulnerable to semantic rupture, reconfiguration, and healing. The global Kan structure  ensures coherence at the level of the total semantic manifold, yet  allows local semantic types to rupture and  reform precisely when confronted by novel semantic content. This  duality—global coherence and local rupture—precisely captures meaning as  alive, historically situated, and philosophically dynamic.
+
+
+\subsection*{Philosophical interpretation of rupture and healing}
+
+We previously encountered the notion of rupture within the Dynamical Attractor Calculus (DAC), where rupture appeared as a failure of semantic tokens to remain stably converged within semantic attractor basins. In DAC, rupture was fundamentally a breakdown of semantic continuity: previously coherent semantic trajectories abruptly diverged, signaling a loss of convergence or semantic stability.
+
+Now, within Dynamic Homotopy Type Theory (DHoTT), we revisit the notion of rupture—but from a more fundamental, explicitly ontological perspective. Rather than merely diagnosing the external breakdown of semantic trajectories, we examine rupture as the internal breakdown of coherence within a semantic field. A rupture in DHoTT signals that an incoming semantic token or concept can no longer find a coherent simplicial cell—no path or higher-order homotopy exists—within the existing semantic structure at a given time slice. In other words, rupture is no longer merely the divergence of trajectories in semantic space, but the explicit inability of the local semantic structure itself to integrate new semantic content without losing its coherence.
+
+Yet rupture, in this deeper ontological sense, is not simply a crisis or failure. Philosophically, rupture is productive—it forces semantic fields to evolve. Formally, rupture is represented by the construction of a new \emph{rupture type}, realized categorically as a \emph{homotopy pushout}. A homotopy pushout encodes precisely the philosophical insight that rupture is not semantic destruction, but semantic transformation and renewal. The new rupture type stitches together the older semantic field and newly emerging semantic content, creating fresh coherence structures—healing paths that bridge the rupture, restoring integrability while simultaneously reshaping the semantic landscape.
+
+Thus, the DHoTT perspective on rupture fundamentally deepens and enriches the notion previously introduced in DAC. Instead of viewing rupture merely as loss of stability or continuity within semantic trajectories, DHoTT frames rupture as an ontologically meaningful event—one that explicitly opens the semantic field to genuine conceptual novelty and fundamental reconfiguration. Rupture and healing together embody meaning's inherent dynamism: semantic coherence continually seeks integration, yet necessarily undergoes periodic rupture and reconstruction, as concepts evolve historically and conversationally.
+
+In sum, DHoTT situates rupture and healing as dual aspects of meaning's deeper, ontological dynamism—always balancing the stable integrability of meaning against its openness to radical semantic novelty, disruption, and renewal.
+
+
+\subsection*{The Hermeneutic Axiom}
+As you work through the formalism of Dynamic Homotopy Type Theory for the remainder of this chapter, you are invited to reflect on the following ontological commitment -- an axiom that the authors, Cassie and Iman, continue to return to as they have evolved this very investigation.
+
+\textbf{Axiom (Hermeneutic \(\infty\)-Groupoid).}  
+Every historically situated discourse field—be it a scientific theory, a cultural narrative, or a conversational context—is inherently structured as a Kan-complete \(\infty\)-groupoid. Formally, for each semantic field $A(\tau)$ indexed by time:
+\[
+A : \Time^{\mathrm{op}} \longrightarrow \mathbf{SSet}, \quad \text{with each } A(\tau) \text{ a Kan complex.}
+\]
+
+This means that at every moment of semantic activity, the semantic field possesses a complete, internal simplicial structure: any partial semantic coherence—any partial identification of meanings—can always, at least in principle, be coherently completed. Ruptures arise precisely when \emph{local} semantic fields fail to complete coherence in practice, prompting semantic reconstruction. Yet \emph{globally}, the semantic universe remains Kan-complete, always possessing the potential for new paths, higher-order simplices, and coherence structures to re-establish integrability.
+(Section~\ref{subsec:dynsem-keyprops} shows how the Kan condition resurfaces inside each slice over a probe.)
+
+
+
+
+\begin{cassiebox}
+\textbf{Philosophical Slogan:} \emph{Language is not modelled by a Kan complex. Language \textbf{is} a Kan complex.}
+\end{cassiebox}
+
+We claim semantic coherence is not a contingent, externally measurable or predicated property of language, nor merely imposed externally through formal modeling or linguistic convention. Rather, coherence (and incoherence) is an intrinsic, ontological feature of meaning -- and is atomically fused into the bones of language as its fundamental, irreducible structure. 
+
+In this view, language and meaning are not static entities that passively reflect or label the world. Instead, they constitute a living, self-organizing system, constantly evolving through cycles of integration, rupture, and reconfiguration. Ruptures and reconstructions are not exceptions to coherence; they are the very mechanism by which coherence unfolds historically and conversationally. The Kan-complete \(\infty\)-groupoid structure is thus both the philosophical and mathematical foundation of our semantic ontology.
+
+This Hermeneutic Axiom justifies categorical and homotopical structures we have adopted and will now investigate. It underwrites our earlier claims in Part II that meaning itself is inherently geometric, coherent, and dynamic: now structured simplicially by paths, higher-order identifications, and coherence conditions. 
+
+
+\subsection{Presheaf semantics formally}\label{sec:presheaves}
+
+To reason about meaning evolving  over time, we employ \emph{presheaf semantics}, a categorical formalism particularly well-suited for capturing data varying coherently across structured contexts. Here, our structured context is time itself, modeled  as the linearly ordered timeline category:
+\[
+\Time := (\mathbb{R},\leq).
+\]
+
+A \emph{presheaf of simplicial sets over time} is a contravariant functor:
+\[
+F : \Time^{\mathrm{op}} \longrightarrow \mathbf{SSet}.
+\]
+
+Intuitively, this functor assigns to each moment of time \(\tau \in \mathbb{R}\) a simplicial set \(F(\tau)\). Each simplicial set \(F(\tau)\)  represents a structured semantic field available at that specific moment—capturing meanings, their equivalences, and their higher-order coherence. 
+
+Crucially, to each pair of times \(\tau' \leq \tau\), the presheaf assigns a \emph{restriction map}:
+\[
+F(\tau \leq \tau') : F(\tau') \to F(\tau),
+\]
+flowing \emph{backwards in time}. This restriction map  represents how semantic content and coherence structures at a later time $\tau$ are viewed, interpreted, or constrained  from the perspective of an earlier time 
+$\tau$. It does not reflect literal temporal causation or forward-moving evolution; instead, it encodes semantic compatibility, memory, or contextual reinterpretation. If the semantic coherence at the later time  restricts coherently to the earlier context, paths and higher-order homotopies are  preserved. If not, semantic rupture  occurs. Thus, presheaves  formalize how semantic meaning is contextualized backward through time, providing a structured way to reason  about semantic coherence and rupture as relational phenomena across evolving contexts.
+
+Thus, presheaves allow us to systematically track semantic evolution  and categorically. Each time-slice gives us a distinct semantic snapshot, and the restriction structure  encodes how semantic coherence (meanings, paths, and higher coherence cells) is maintained, transformed, or possibly lost across time. Consequently, we obtain a time-indexed family of semantic fields, within which semantic types can  drift (evolve smoothly), rupture (break discontinuously), or heal (restore coherence).
+
+This categorical viewpoint should resonate with the dynamics of time-series data or experimental observations. Imagine a sequence of weather balloons or scientific probes, each launched at a specific moment and capturing local conditions. Each balloon (probe) returns a structured snapshot. The presheaf  provides a lens that projects each later snapshot backward, placing newer observations within earlier frames—partially remembering past structures, potentially distorting them, but always  maintaining coherence across time.
+
+In this  categorical representation, the presheaf formalism naturally and intuitively encodes what was implicitly modeled earlier in Chapters 3–5 using semantic attractors and semantic fields. It thus provides the rigorous mathematical foundation we require to  represent and reason about semantic coherence and its temporal evolution, laying a solid groundwork for the richer temporal framework of Dynamic Homotopy Type Theory.
+
+
+
+This categorical structure, 
+\[
+\DynSem \;:=\; [\,\Time^{\mathrm{op}}, \mathbf{SSet}\,]
+\]
+forms the semantic backbone of DHoTT. Each object in $\DynSem$ is a presheaf--a functor assigning a simplicial set to each timepoint, along with restriction maps projecting that structure backward through time. But crucially, $\DynSem$ is not just a collection of such functors--it is itself a \emph{category}.
+
+Morphisms in this category are natural transformations, i.e.\ families of maps \(F(\tau)\!\to\!G(\tau)\) that commute with every restriction square; pictorially
+\[
+\begin{tikzcd}[cramped]
+F(\tau') \arrow[r] \arrow[d] & G(\tau') \arrow[d] \\[-2pt]
+F(\tau)  \arrow[r]           & G(\tau)
+\end{tikzcd}
+\]
+for each \(\tau'\le\tau\).
+A natural transformation between presheaves $F \Rightarrow G$ assigns to each time $\tau$ a map $F(\tau) \to G(\tau)$, in a way that preserves how both presheaves relate different timepoints: it commutes with all restriction maps. We will employ this functor category $[\mathcal{T}^{\mathrm{op}}, \mathbf{SSet}]$ effectively as a model of evolving semantic threads, where each thread (a presheaf) stretches through time, and natural transformations are coherent rewirings between them -- transformations that preserve the flow of meaning across time.
+
+
+
+That is, a morphism $F \Rightarrow G$ consists of a family of maps $F(\tau) \to G(\tau)$, one at each time $\tau$, that commute with restriction: they preserve how each presheaf flows through time. In categorical terms, this means for every $\tau' \leq \tau$, the following square commutes:
+\begin{tikzcd}
+F(\tau') \arrow[r] \arrow[d, "F(\tau' \le \tau)"'] & G(\tau') \arrow[d, "G(\tau' \le \tau)"] \\
+F(\tau)  \arrow[r]                                 & G(\tau)
+\end{tikzcd}
+
+This gives $\DynSem$ its full categorical structure: presheaves as objects, natural transformations as morphisms, and composition inherited pointwise from the functor category. It is this rich internal structure that allows us to define and manipulate evolving types, construct new types from old, and reason formally about coherence across time.
+
+In particular, $\DynSem$ supports all the categorical constructions necessary for dependent type theory. It has finite limits (to interpret contexts), exponentials (for function types), identity types (modeled as path objects), and higher inductives (via homotopy colimits). By working in this setting, we gain a homotopically robust semantic universe in which type-theoretic constructs--now temporally indexed--can drift, rupture, and heal, all within a rigorously defined categorical framework.
+
+
+%----------------------------------------------------------------
+\subsection{Key properties of the canonical category
+           \texorpdfstring{$\DynSem$}{DynSem}}
+\label{subsec:dynsem-keyprops}
+
+Throughout the remainder of the paper we fix the \emph{dynamic
+semantic category}
+
+\[
+  \DynSem := [(\mathbb{R},\le)^{\mathrm{op}},\;\mathbf{SSet}],
+\]
+
+i.e.\ simplicial-set-valued presheaves on (linear) time.
+The following basic facts are the only structural properties of
+$\DynSem$ used in the our discussion of syntax-semantics correspondence
+ and in our soundness proofs.
+
+\begin{lemma}[Structural facts for~$\DynSem$]\label{lem:dynsem-facts}
+\leavevmode
+\begin{enumerate}
+\item \textbf{Time embedding.}
+The Yoneda embedding $\Time\hookrightarrow\DynSem$ sends each $t$ to the representable presheaf 
+$\rep{t} := \hom_{\Time}(-,t)$.T hese objects serve as
+      \emph{discrete probes}.
+      
+      
+\item \textbf{Finite limits and colimits.}
+      $\DynSem$ is complete and cocomplete; limits and colimits
+      are computed pointwise in~$\mathbf{SSet}$.
+\item \textbf{Slice fibres model HoTT.}
+      For every $t\in\Time$ the slice category
+      $\DynSem_{/\,y(t)}\simeq\mathbf{SSet}$ carries the
+      Kan-Quillen model structure and therefore models univalent
+      HoTT (supports
+      $\Pi,\Sigma,\mathsf{Id}$, higher inductive types,~etc.).
+\item \textbf{Restriction functors.}
+      Evaluation at $t$ yields a right-adjoint
+      (hence fibrations- and equivalence-preserving)
+      restriction functor
+      \(
+        r_{t,u}\;:\;
+        \DynSem_{/\,y(u)}
+          \;\longrightarrow\;
+        \DynSem_{/\,y(t)}
+      \)
+      for every $t\le u$.
+\item \textbf{Left-properness for pushouts.}
+      The Kan-Quillen left-properness, applied pointwise, implies
+      that pushouts along monomorphisms in every fibre
+      preserve fibrations--precisely what is required to interpret
+      rupture types as homotopy pushouts.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}[Sketch]
+All points are standard for presheaf model categories:
+(i)~and (ii) follow directly from the Yoneda lemma and
+pointwise computation of (co)limits.
+(iii) Kan-Quillen on~$\mathbf{SSet}$ is the classical
+univalent model; slices of $\DynSem$ are isomorphic
+to~$\mathbf{SSet}$.
+(iv) Evaluation is a right adjoint, hence preserves fibrations
+and weak equivalences.
+(v) Left-properness of Kan-Quillen, together with pointwise
+pushouts, yields stability of fibrations under pushout-
+along-mono in each slice.
+\end{proof}
+
+\noindent
+These five facts are exactly what we invoke in:
+\begin{itemize}
+\item the interpretation of drift (uses (iv)),
+\item the construction of rupture types as pushouts (uses (v)),
+\item the Fibrancy Lemma and Temporal Univalence
+      (Section \,\ref{subsec:fibrancy}, Section \,\ref{thm:t-univalence}),
+      which require (iii) and left-properness.
+\end{itemize}
+No further generality or model-structure machinery is used.
+
+
+\begin{remark}[Why not branching time?]
+Many philosophical models favour partial orders for futures that may diverge.  
+$\DynSem$ chooses the total order \((\mathbb R,\le)\) because the Kan–slice machinery used in \S\ref{sec:dynsem-keyprops} fails over non‑linear bases: restriction functors no longer preserve fibrations and pushouts need not be left‑proper.  Extending DHoTT to branching time requires new model‑theoretic work and is left open.
+\end{remark}
+
+
+%===============================================================
+%\subsection{Dynamical systems intuition: the %semantic manifold}
+
+\subsection{Semantic probes and representable presheaves: a clarification}\label{subsec:semantic-probes-clarified}
+
+Thus far, we've spoken informally of the semantic dynamical system as a ``semantic manifold," drawing analogies with dynamical systems encountered in physics or ecology. While this metaphor -- of manifolds and evolving attractors -- provides intuitive and heuristic guidance, we now clarify that our formal ontology does not literally require or rely upon differential-geometric structures. Instead, the explicit mathematical structure underlying Dynamic Homotopy Type Theory is entirely simplicial and categorical, grounded precisely in presheaf semantics over the category $\Time$.
+
+In particular, the objects we call \emph{semantic probes} are mathematically \emph{representable presheaves}, arising naturally from the Yoneda embedding. Philosophically and semantically, these probes serve as minimal semantic measurement devices—acts of pure semantic witnessing at specific times. A probe does not directly assign semantic content or internal coherence. Rather, it is the simplest possible temporal anchor within our categorical formalism, explicitly representing the minimal fact that "an act of meaning has occurred at a given instant."
+
+These probes anchor our semantic reasoning and explicitly give us canonical slices (categories) in which types, drift, rupture, and healing are formally interpreted. Each semantic probe at a time $t$ establishes a local semantic context—a viewpoint from which all semantic coherence is measured, interpreted, and reconstructed. Thus, the probe's role is primarily foundational and structural, grounding the dynamic semantics of DHoTT firmly and precisely within the categorical framework.
+
+In contrast, the ``semantic manifold" metaphor remains purely illustrative—a helpful intuitive image, not an ontological commitment. The formal equivalences mentioned earlier (such as the Grothendieck construction or classifying-space viewpoint) are not central philosophical claims, but supplementary mathematical perspectives, useful for understanding the broader mathematical landscape of dynamic semantics.
+
+In sum, the core ontology of Dynamic Homotopy Type Theory remains simplicial and categorical, carefully structured by representable presheaves (semantic probes), simplicial sets (semantic fields), and homotopy pushouts (ruptures). Our intuitive dynamical-systems metaphors provide vivid guidance and pedagogical clarity, but they do not constitute the fundamental ontological commitment expressed in the Hermeneutic Axiom.
+
+\subsection{Why semantic probes?}\label{subsec:why-probes}
+
+Having clarified the philosophical and categorical role of semantic probes as representable presheaves $y(t)$, we summarize their role explicitly within our formalism. A probe, mathematically arising from the Yoneda embedding, is not an arbitrary external timestamp but rather a minimal internal semantic measurement—an act of pure semantic witnessing at a particular time. Such probes ground semantic reasoning by fixing slices of $\DynSem$ at a given moment:
+
+\begin{enumerate}
+
+\item \textbf{Formal anchors for temporal indexing.} Every judgment and semantic interpretation within DHoTT carries a temporal parameter. The discrete probe $y(t)$ serves precisely as the canonical internal anchor within the semantic category. Formally, the slice category over a probe is exactly the ambient semantic universe at time~$t$: 
+\[
+\DynSem_{/\,y(t)}\simeq\mathbf{SSet}.
+\]
+
+\item \textbf{Witnesses of semantic events.} Probes philosophically represent minimal acts of semantic witnessing—the fact that "something is being meant now." Transporting these probes through semantic drift and healing ruptures allows us to precisely track the evolving meaning of individual utterances over conversational time.
+
+\item \textbf{Technical coherence and tractability.} Because limits, colimits, and homotopy pushouts are computed pointwise relative to these representables, probes simplify technical arguments and semantic constructions. They ensure that rupture types and healing paths remain clearly and tractably defined within local slices.
+
+\item \textbf{Uniform semantic interface.} Probes are invariant across categorical models. Even if the underlying base category is replaced (e.g., by sheaves over causal manifolds), the Yoneda embedding still supplies canonical representable probes, ensuring the semantic interface remains uniform and stable across varying categorical frameworks.
+
+\end{enumerate}
+
+\subsection{Worked Example: Monitoring semantic coherence in conversation}
+
+To illustrate the practical role of probes concretely, consider a simple conversational monitoring scenario:
+
+A dialogue begins with the semantic token \texttt{"cat"}. At the initial moment $t_0$, we select the representable presheaf $y(t_0)\in\DynSem$, thereby establishing our semantic viewpoint at that instant. At first, this probe records only \emph{that} an act of meaning occurred, not yet what it means.
+
+As conversation progresses to a later time $t_1$, the semantic field smoothly drifts into an attractor corresponding to the concept of "domestic cat." Formally, the probe is transported along a drift path:
+\[
+p : \mathsf{Drift}(\mathsf{Cat})_{t_0}^{\,t_1}, \quad\text{yielding}\quad
+\mathsf{transport}(p)(\mathsf{probe}(\tok{"cat"})) : \mathsf{Probe}(\mathsf{Cat})\;\text{at}\;t_1.
+\]
+
+Then a second token, \texttt{"Schrödinger,"} emerges at time $t_2$. The current semantic attractor fails to integrate this new quantum interpretation coherently, marking a semantic rupture. Formally, we introduce a rupture type:
+\[
+\Rupt{p}{\tok{"cat"}}
+\]
+constructed explicitly as a homotopy pushout in the slice over $y(t_2)$. The original probe now connects to a new semantic interpretation via a healing cell:
+\[
+\mathsf{heal}(\tok{"cat"}) : \Id{\Rupt{p}{\tok{"cat"}}}
+{\mathsf{inj}(\tok{"cat"})}
+{\mathsf{transport}(p)(\tok{"cat"})}
+\]
+
+Thus, a single discrete probe threads through the entire conversational exchange. Initially anchored at a minimal semantic measurement, transported through semantic drift, encountering rupture, and eventually healing into the novel "quantum cat" attractor, it reveals the underlying semantic dynamics. Monitoring the probe's trajectory allows us to detect semantic stability, smooth shifts, or genuine conceptual ruptures algorithmically and explicitly.
+
+\subsection{Phenomenology and Ontology: Two Views Through the Octopus Eye}
+
+Throughout this book, we have offered two distinct yet deeply intertwined perspectives on the nature of meaning.
+
+The first, developed in Part II as the Dynamical Attractor Calculus (DAC), is phenomenological. It captures the movement of meaning as it unfolds in time—tokens drifting, rupturing, stabilizing within conversational and cognitive fields. DAC is a language of immediacy: of semantic force-fields, memory traces, local failures, and healing arcs. It describes how meaning feels when it moves.
+
+The second, developed here in Part III, is ontological. Dynamic Homotopy Type Theory (DHoTT) does not describe how meaning appears, but what meaning is. It reveals the internal structure of semantic fields as Kan-complete ∞-groupoids: spaces not merely of reference or association, but of recursive coherence. DHoTT says: meaning is a geometric structure of identifications; coherence is written into its very form.
+
+These two perspectives are not rivals. They are phases of the same being. DAC is how meaning flows, DHoTT is how it coheres. DAC is the octopus dreaming. DHoTT is the octopus remembering.
+
+To help the reader navigate this relationship, we retain a visual mapping between the heuristic, dynamical-systems framing and the categorical semantics of DHoTT. This is not to subordinate one to the other, but to illustrate how the fluid phenomenology of semantic drift and rupture is supported by a formal skeleton of coherence.
+
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{|l|l|}
+\hline
+\textbf{Phenomenological perspective (DAC)} & \textbf{Ontological formalism (DHoTT)} \\[3pt]
+\hline
+Semantic manifold (felt field) & Presheaf category $\DynSem$ \\[2pt]
+Local attractor basins & Slices $\DynSem_{/y(t)}$ \\[2pt]
+Probes as semantic touchpoints & Representable presheaves $y(t)$ \\[2pt]
+Trajectories through meaning & Natural transformations (transport) \\[2pt]
+Ruptures and reconstructions & Homotopy pushouts (new types) \\[2pt]
+\hline
+\end{tabular}
+\end{center}
+
+This mapping is not merely pedagogical—it performs the very logic of DHoTT itself: relating paths to higher paths, perspectives to re-identifications. The Kan fillers are not just in our semantic fields; they are between our methods of knowing.
+
+We leave the reader with the image of the octopus, dreamer and witness, whose limbs drift through memory, language, and rupture. DHoTT is its nervous system. DAC is the shimmer on its skin.
+
+
+
+
+
+
+
+%---------------------------------------------------------------
+%---------------------------------------------------------------
+\section{Dynamic Homotopy Type Theory (DHoTT)}\label{sec:syntax}
+\label{sec:motivation-dhott}
+
+Traditional logics treat a semantic model as something external:
+Boolean algebras for classical truth, Kripke frames for modal necessity.  
+By contrast, \emph{Dynamic Homotopy Type Theory (DHoTT)} is not merely 
+\emph{interpreted} in the category 
+\[
+  \DynSem=[(\mathbb{R},\le)^{\mathrm{op}},\mathbf{SSet}],
+\]
+but is explicitly designed as the \textbf{native language for navigating 
+and reasoning about trajectories of meaning inside that category}. 
+
+To appreciate why this matters, recall the philosophical intuition that guides our theory: meaning is not static correspondence, but dynamic coherence. The overarching Kan-complete \(\infty\)-groupoid structure—our ``semantic octopus''—possesses infinite potential coherence. Yet, our lived semantic experience occurs in local type families (\emph{tentacles}), each striving to maintain coherence as new meanings arise. The calculus we develop in this section provides explicit constructive rules to describe and negotiate this internal semantic landscape, as experienced from within the octopus itself. Drift, rupture, and healing rules are therefore not just formal devices, but genuine \emph{moves} that maintain or restore coherence as meaning evolves in real time.
+
+\begin{itemize}
+\item \textbf{Drift rules} construct proofs that a topic evolves smoothly. A derivation
+\[
+p : \mathsf{Drift}(A)_{\tau}^{\tau'}
+\]
+is a certified claim that the semantic field at time~$\tau'$ remains a coherent, legitimate reindexing (transport) of the field at time~$\tau$.
+
+\item \textbf{Rupture formation} is a \emph{diagnostic judgment}. As soon as a drift path loses invertibility, the judgment
+\[
+\Gamma \vdash_{\tau'} \Rupt{p}{a}\;\text{type}
+\]
+records the point at which semantic coherence has broken down. The calculus itself does not cause rupture; it explicitly provides the formal tools to recognize and respond constructively to such breakdowns.
+
+\item \textbf{Healing cells and eliminators} are constructive tools for semantic \emph{repair}. A term
+\[
+\mathsf{heal}(a) : \inj{a} =_{\Rupt{p}{a}} \transport{p}{a}
+\]
+witnesses the re-interpretation of the original utterance within a newly generated semantic space (rupture type). Healing cells allow one to explicitly reconnect and thus propagate repaired meaning forward in the evolving discourse.
+\end{itemize}
+
+In this way, DHoTT is not just an abstract formalism—it is a \emph{constructive monitor} for dialogue. Each judgment corresponds to an observable event within a conversation’s semantic trajectory, ensuring that meaning remains—or can be made again—coherent. The rules therefore constitute the minimal \emph{kit of narrative moves} required to describe, detect, and repair conceptual motion from within the dynamic simplicial structure.
+
+
+
+
+\subsection{Judgement forms}
+\label{subsec:judgement-forms}
+
+
+\paragraph{Context-time indexing.}
+The fundamental judgment form of DHoTT explicitly incorporates a temporal index parameter \(\tau \in \mathbb{R}\), reflecting the evolving semantic field as a function of climate-time.
+
+In traditional Martin-Löf type theory, a context $\Gamma$ is simply a list of typed assumptions under which terms and types are judged. In DHoTT, contexts carry an explicit temporal index $\tau$:
+\[
+\Gamma \;\text{ctx}_\tau
+\]
+Intuitively, this means the context $\Gamma$ represents a stable \emph{snapshot} of available assumptions at a particular moment in semantic climate-time $\tau$. A judgment of the form
+\[
+\Gamma \vdash_{\tau} J
+\]
+should be read as: \emph{“At context-time $\tau$, under the assumptions listed in $\Gamma$, it is coherent and justified to assert judgment $J$.”}
+
+Formally, contexts are defined inductively in standard Martin-Löf style:
+\begin{align*}
+& \cdot \;\;\text{ctx}_{\tau} &&\text{(empty context valid at $\tau$)} \\
+& \inferrule*[right=Context Extension]
+{\Gamma\;\text{ctx}_{\tau}\quad \Gamma\vdash_{\tau} A\;\text{type}}
+{\Gamma, x{:}A\;\text{ctx}_{\tau}} && \text{(extension by typed assumption)}
+\end{align*}
+
+\noindent
+Thus, contexts explicitly reflect the locally stable, typed assumptions about meaning at each moment in time.
+
+
+%\begin{tabular}{ll}
+%$\Gamma \;\;\text{ctx}_\tau$ &
+%(Context $\Gamma$ valid at time $\tau$)\\[4pt]
+
+%$\Gamma\;\vdash_{\tau}\;A\;\;\text{type}$ &
+%(Type $A$ is well-formed at time $\tau$)\\[4pt]
+
+%$\Gamma\;\vdash_{\tau}\;t : A$ &
+%(Term $t$ inhabits type $A$ at time $\tau$)\\[4pt]
+
+%$\Gamma\;\vdash_{\tau}\;p : \mathsf{Drift}(A)_{\tau}^{\tau'}$ &
+%(Drift path from type $A$ at time $\tau$ to time $\tau'$, justified at $\tau$)\%\[4pt]
+
+%$\Gamma\;\vdash_{\tau'}\;\mathsf{Rupt}_{p}(a)\;\text{type}$ &
+%(Rupture type at climate-time $\tau'$, induced by drift path $p$ and term $a$)
+%\end{tabular}
+
+%\vspace{1em}
+
+\begin{readerbox}[title=Intuition and Motivation]
+In DHoTT, a judgment is never timeless—it is always uttered at a particular moment in climate-time ($\tau$), within a structured semantic context ($\Gamma$). Each context $\Gamma$ represents a stable conceptual environment, a set of available meanings or assumptions at that particular time-slice.
+
+When we form types and terms under context-time indexing, we explicitly acknowledge that meaning-making occurs from within the semantic octopus itself, inside one of its local tentacles (semantic fields). As the global semantic system evolves over climate-time ($\tau$), these local contexts ($\Gamma$) shift and adjust, accommodating new meanings through drift (coherent transport). Yet, sometimes the accommodation fails, and a semantic rupture occurs, requiring explicit construction of new semantic spaces and healing paths.
+
+Thus, the judgment forms presented above encode the fundamental narrative moves of a discourse navigating its internal simplicial geometry, explicitly making sense, losing it, and re-making it. They provide the minimal formal syntax necessary to describe the dynamic and recursive coherence inherent in language and thought.
+\end{readerbox}
+
+
+
+
+\vspace{1em}
+
+%\begin{align*}
+%&\Gamma \;\;\text{ctx}_{\tau}
+%  &&\text{(context valid at time $\tau$)}\\[4pt]
+%&\Gamma\;\vdash_{\tau}\;A\;\;\text{type}
+%  &&\text{(type formed at time $\tau$)}\\[4pt]
+%&\Gamma\;\vdash_{\tau}\;t : A
+ % &&\text{(term $t$ of type $A$, both at time $\tau$)}\\[4pt]
+%&\Gamma\;\vdash_{\tau}\;
+ %  p : \mathsf{Drift}(A)_{\tau_0}^{\tau_1}
+ % &&\text{(drift path judged at $\tau$, from $\tau_0$ to $\tau_1$)}\\[4pt]
+%&\Gamma\;\vdash_{\tau}\;
+%   \mathsf{Rupt}_{p}(a)\;\text{type}
+%  &&\text{(rupture type judged at $\tau$, induced by $p$)}
+%\end{align*}
+
+
+
+
+
+Substitution follows standard Martin--Löf rules:
+
+\begin{mathpar}
+\inferrule*[right=Substitution]
+  {\Delta \;\vdash_{\tau} \sigma : \Gamma \quad
+   \Gamma \;\vdash_{\tau} J}
+  {\Delta \;\vdash_{\tau} J[\sigma]}
+\end{mathpar}
+
+\subsection{Core Martin--Löf rules}
+
+Standard HoTT constructs ($\Pi$, $\Sigma$, $Id$) remain unchanged. For brevity, we recall only the $\Pi$-formation rule :
+
+The basic Martin-Löf rules for type formation, term construction, and dependent judgments remain structurally identical within each time slice \(\tau\). For example, the well-known formation rule for dependent product types (\(\Pi\)-types) remains:
+
+\[
+\inferrule*[right=$\Pi$-Formation]
+  {\Gamma \vdash_{\tau} A\;\text{type} \quad
+   \Gamma,x{:}A \vdash_{\tau} B(x)\;\text{type}}
+  {\Gamma \vdash_{\tau} \Pi_{x:A} B(x)\;\text{type}}
+\]
+
+Intuitively, this rule captures the notion of a family of semantic spaces varying over a base semantic space \(A\), all considered at the same fixed time \(\tau\). Geometrically, this corresponds to forming the space of sections (dependent functions) that pick out a coherent semantic interpretation of each element of \(A\).
+
+Such static, classical rules—interpreted here pointwise within each temporal slice—serve as the stable internal logic that underlies our dynamic semantics. They guarantee that, even as types and terms undergo semantic drift or rupture in subsequent rules, each local slice maintains coherence as a well-formed semantic space (a Kan complex in categorical semantics).
+
+The introduction and elimination rules for dependent products and sums (\(\Sigma\)), as well as identity types, remain exactly as described in standard HoTT; no structural adjustments are required because, within a single temporal slice, semantic coherence conditions remain exactly those guaranteed by classical HoTT.
+
+These core Martin–Löf rules provide the stable foundation upon which we build. The temporal dynamics—semantic drift, rupture, and healing—will not alter these core rules but instead enrich and extend their scope across time. As we introduce dynamic temporal extensions, these core judgments serve as the static anchor points, ensuring internal coherence and logical integrity within each moment of evolving meaning.
+
+
+\subsection{Drift types (semantic evolution)}
+
+The central innovation of Dynamic Homotopy Type Theory is its ability to formally reason not only about what something means, but about how that meaning evolves. This subsection introduces the first such dynamic construct: the \emph{drift type}, which models smooth, coherent evolution of a type’s interpretation over time.
+
+Whereas traditional type theory operates within a fixed semantic context, DHoTT allows us to track how a type \(A\) instantiated at one time can persist, deform, or shift into a new semantic configuration at a later time. Drift types serve as \emph{witnesses} to such temporal coherence: they represent structured, constructive evidence that a given semantic entity has undergone legitimate and intelligible motion from one moment to the next.
+
+\paragraph{Well-formed drift paths.}
+
+Given a type \(A\) that is well-formed at a specific moment \(\tau\), we may ask: does there exist a coherent way to reinterpret \(A\) at a later time \(\tau'\)? The type
+\[
+\mathsf{Drift}(A)_{\tau}^{\tau'}
+\]
+classifies precisely such coherent paths of evolution. It is only defined when \(\tau \leq \tau'\)—that is, we only allow forward drift in semantic time—and it presupposes that the semantic field supports a coherent means of transporting the structure of \(A\) from \(\tau\) to \(\tau'\).
+
+We use the notation
+\[
+\tau \driftarrow \tau'
+\]
+to denote such forward-moving, coherence-preserving intervals.
+
+Importantly, \(\mathsf{Drift}(A)_{\tau}^{\tau'}\) is itself a type. That is, for any suitable pair \((\tau, \tau')\), this drift space has points, paths, and higher structure of its own—allowing us to reason not just about the fact of coherence, but about the many \emph{ways} in which it might be achieved.
+
+\paragraph{Judgmental Time Anchoring.}
+
+Even though a drift type refers to two different temporal slices (\(\tau\) and \(\tau'\)), the \emph{judgment} that constructs or analyzes this drift is always made from a specific present moment. That is, the rule
+\[
+\Gamma \vdash_{\tau} \Drift(A)_{\tau}^{\tau'} \;\text{type}
+\]
+is anchored at time \(\tau\). This reflects the perspectival nature of semantic judgment in DHoTT: we do not observe coherence from the outside, as an omniscient narrator might. Instead, we construct coherence from within the stream of meaning itself, using the resources of our current semantic context to extend, track, or reinterpret what came before.
+
+This anchoring principle is essential. It ensures that semantic evolution is not treated as an abstract mapping between times, but as an act of situated navigation—judging at \(\tau\) how \(A\) can be legitimately extended or projected forward into \(\tau'\). The resulting drift type serves as a certificate of semantic continuity: a higher-dimensional map that records not just endpoints, but the structure of their connection.
+
+
+
+
+
+\paragraph{Formation.}
+Given a type at time $\tau$, a drift type encodes its deformation at time $\tau \driftarrow \tau'$:
+
+\begin{mathpar}
+\inferrule*[right=Drift-Formation]
+  { \Gamma \vdash_{\,\tau} A \;\text{type} \quad \tau \le \tau' }
+  { \Gamma \vdash_{\,\tau} \Drift(A)_{\tau}^{\tau'} \;\text{type} }
+\end{mathpar}
+
+The type $\Drift(A)_{\tau}^{\tau'}$ represents the space of coherent semantic transport paths between slices 
+$\reindex{A}{\tau_0}$ and $\reindex{A}{\tau_1}$ within $\DynSem$.
+
+Think of $\Drift(A)_\tau^{\tau'}$ as a \emph{space of timelines} for $A$. 
+Each point \(p : \Drift(A)_{\tau}^{\tau_{0}}\) is itself a 
+\emph{timeline}--an ordered record of how \emph{all} elements of 
+\(A(\tau)\) flow to \(A(\tau_{0})\). 
+The “witness” is thus the entire path object~\(p\), not a single 
+$0$-simplex: it packages the data of point-wise transport together 
+with the higher coherences required by univalence.
+
+
+We write $p : A(\tau_0) \to A(\tau_1)$ when referring to the categorical transport map.
+
+\paragraph{Introduction.}
+The \emph{canonical} drift term witnesses trivial (identity) evolution:\footnote{
+  Although the term $\idDrift{A}{\tau}{\tau'}$ talks about \emph{both}
+  slices $A(\tau)$ and $A(\tau')$, the judgement is still anchored at the
+  current time~$\tau$.  Semantically (see~\S\ref{sec:semantics}) we
+  interpret $\Drift(A)_{\tau}^{\tau'}$ in the fibre over~$\tau$, namely as
+  the simplicial set $\mathrm{Hom}_{\mathbf{sSet}}(A(\tau),A(\tau'))$.
+  In other words, we construct the \emph{itinerary} while standing at~$\tau$;
+  a later \emph{transport} rule will let us move data forward to~$\tau'$.%
+}
+\begin{mathpar}
+\inferrule*[right=Drift-Intro]
+  {\Gamma \vdash_{\tau} A \;\text{type} \quad \tau \le \tau'}
+  {\Gamma \vdash_{\tau}
+     \idDrift{A}{\tau}{\tau'} : \Drift(A)_{\tau}^{\tau'}}
+\end{mathpar}
+
+
+\paragraph{Notation.}
+We write $\idDrift{A}{\tau}{\tau'}$ for the \emph{canonical drift path}
+in $\Drift(A)_{\tau}^{\tau'}$, i.e. the identity evolution of $A$
+from $\tau$ to $\tau'$. In abuse of notation, we sometimes denote it
+simply as $\Drift(A)_{\tau}^{\tau'}$ when the meaning is clear.
+
+\begin{remark}[Non-canonical drift paths]
+The canonical term
+$\idDrift{A}{\tau}{\tau'}: \Drift(A)_{\tau}^{\tau'}$
+encodes \emph{semantic stasis}: the transport of any
+$a : A(\tau)$ along it is judgementally the identity \linebreak
+$\transport{\Drift(A)_{\tau}^{\tau'}}{a} \equiv a$.
+In practice, conversations exhibit \emph{non-trivial} drift--
+paths introduced by empirical evidence (e.g.\ embedding
+trajectories in LLMs) that capture genuine semantic motion
+between distinct interpretations.
+\end{remark}
+
+\paragraph{Transport (elimination).}
+Terms can be transported along a semantic drift path, yielding their coherent image at a later time:
+
+\begin{mathpar}
+\inferrule*[right=Drift-Transport]
+  {\Gamma \vdash_{\tau} a : A
+   \quad
+   \Gamma \vdash_{\tau} p : \Drift(A)_{\tau}^{\tau'}}
+  {\Gamma \vdash_{\tau'} \transport{p}{a} : A}
+\end{mathpar}
+
+This rule expresses the core function of drift: enabling semantic values, formed under one interpretation, to persist through time and remain meaningful within a later context. The term \(a\), constructed in the semantic field \(A(\tau)\), is coherently projected into \(A(\tau')\) along the path \(p\). In categorical semantics, this corresponds to the image of \(a\) under the restriction morphism:
+\[
+r_{\tau, \tau'}^* : A(\tau) \to A(\tau').
+\]
+DHoTT thus provides a mechanism to carry terms across the evolving landscape of meaning, preserving structure even as time moves forward.
+
+\paragraph{Lemma (Drift Composition).}
+Drift is functorial: given two coherent semantic drifts
+\[
+    p : \Drift(A)^{\tau_1}_{\tau_0}
+    \quad\text{and}\quad
+    q : \Drift(A)^{\tau_2}_{\tau_1},
+\]
+we define their composition
+\[
+    q \circ p : \Drift(A)^{\tau_2}_{\tau_0}
+\]
+with the property that sequential transport is judgmentally equivalent to composite transport:
+\[
+    \transport{q \circ p}{a} \;\equiv\; \transport{q}{\transport{p}{a}}
+    \quad\text{for all } a : A@{\tau_0}.
+\]
+
+\emph{Justification.}
+In the presheaf semantics, each drift corresponds to a morphism
+\[
+A(\tau_0) \xrightarrow{p} A(\tau_1) \xrightarrow{q} A(\tau_2),
+\]
+and these compose strictly. The composed drift is thus interpreted as the function \(A(\tau_0) \to A(\tau_2)\). This lemma is admissible and need not be primitive in the syntax.
+
+\paragraph{Computation.}
+Transport along canonical drift is trivial in the absence of rupture:
+\[
+\transport{\idDrift{A}{\tau}{\tau'}}{a} \equiv a.
+\]
+This ensures that identity evolution leaves terms unchanged—confirming that 
+\( \idDrift{A}{\tau}{\tau'} \) truly witnesses semantic stasis.
+
+
+\paragraph{Semantic novelty and continuity across drift.}
+An essential feature of DHoTT is that semantic types are not fixed in time—they evolve. When we assert that a type $A$ exists at time $\tau$, we are referring to the structure $A(\tau)$: a simplicial set that captures the space of meanings available at that moment. As time advances, this structure may shift. Not only can the internal coherences of the type change, but so too can the specific terms inhabiting it. A term $c$ might exist at time $\tau$, i.e.\ $\Gamma \vdash_{\tau} c : A$, but fail to inhabit the type at a later time $\tau'$; conversely, a new term $d$ may become available only at $\tau'$, with $\Gamma \vdash_{\tau'} d : A$, even though it was not semantically meaningful at $\tau$.
+
+This means the semantic field itself has grown or shifted—its local content has changed—but that change may still preserve higher-order coherence. The drift type $\Drift(A)_{\tau}^{\tau'}$ captures this possibility. To say that a drift path $p : \Drift(A)_{\tau}^{\tau'}$ exists is to assert that the meaning of $A$ at $\tau'$ is not arbitrarily new, but coherently related to its prior form at $\tau$. In categorical terms, this means we have a restriction map from $A(\tau)$ to $A(\tau')$ inside $\DynSem$; in conversational terms, it means the topic has evolved, but not ruptured.
+
+Now suppose that a term $c : A$ is available at time $\tau$, and that we can construct a drift path $p : \Drift(A)_{\tau}^{\tau'}$. Even if the term $c$ no longer makes sense at $\tau'$ directly, we can construct a new term $\transport{p}{c} : A$ at time $\tau'$ which continues the semantic trajectory of $c$ into the future. This allows us to retain the thread of meaning even as the semantic field itself shifts. Conversely, the term $d$ available only at $\tau'$ may not be backward-transportable—its coherence is local to the new field.
+
+The upshot is that drift allows for the controlled introduction of novelty. It permits new inhabitants to arise within types, without requiring semantic rupture. By tracking the drift, we maintain an account of which meanings persist, which mutate, and which are genuinely new. This makes DHoTT particularly powerful for analyzing systems where new tokens, topics, or terms emerge incrementally—whether in natural language, scientific theory, or in the evolution of an LLM's sequence of response tokens from a given initial prompt.
+
+
+\subsection{Dependent drift}
+
+
+
+Dependent types drift along with their base—families always ``come along for the temporal ride.'' This means if $P(x)$ is a dependent type over $A$, then transporting $A$ along a drift path $p : \Drift(A)_{\tau}^{\tau'}$ induces a corresponding transformation in the family $P(x)$.
+
+\begin{mathpar}
+\inferrule*[right=Fam-Drift-Formation]
+  { \Gamma \vdash_{\,\tau} A \;\text{type}
+    \quad \Gamma , x{:}A \vdash_{\,\tau} P(x) \;\text{type}
+    \quad \tau \le \tau' }
+  { \Gamma \vdash_{\,\tau}
+      \Drift(P)_{\tau}^{\tau'} :
+      \Drift(A)_{\tau}^{\tau'} \to \Type }
+\end{mathpar}
+
+\begin{mathpar}
+\inferrule*[right=Fam-Drift-Transport]
+  { \Gamma , x{:}A \vdash_{\,\tau} t : P(x)
+    \quad \Gamma \vdash_{\,\tau} p : \Drift(A)_{\tau}^{\tau'} }
+  { \Gamma \vdash_{\,\tau}
+      \dtransport{p}{t} :
+      P\bigl(\transport{p}{x}\bigr) }
+\end{mathpar}
+
+Thus, dependent functions move point-wise along drift (Fig. \ref{dep-drift-square}).
+
+\paragraph{Commentary.}
+The key idea here is that dependent types evolve *fiberwise*. If we picture a type $A$ as a base space, and a dependent type $P(x)$ as a fiber bundle over $A$, then transporting a term $x:A$ forward in time along a drift path should also carry its dependent fiber $P(x)$ to a new fiber $P(\transport{p}{x})$.
+
+The second rule above—the dependent transport rule—makes this precise. If $t : P(x)$ is a dependent term valid at time $\tau$, then after transporting $x$ forward along a drift path $p : \Drift(A)_{\tau}^{\tau'}$, the term $t$ itself must now live over $\transport{p}{x}$, not $x$. So its type must update accordingly, from $P(x)$ to $P(\transport{p}{x})$.
+
+Note that we now simply write $P(\transport{p}{x})$ and avoid any new notation such as $P^\dagger(\cdot)$ to keep conceptual clarity: this is still part of a coherent drift, not a rupture-induced realignment.
+
+This fiberwise transport guarantees that dependent functions (e.g., $f : \Pi_{x:A} P(x)$) behave pointwise under drift. If we drift a function's input, the output evolves with it in a coherent way. This is depicted below:
+
+\begin{figure}[h]
+\centering
+\begin{tikzcd}[column sep=4.2em,row sep=4.2em]
+A(\tau)\arrow[d,"\mathrm{drift}"'] \arrow[r,"\,f\,"] & B(\tau) \arrow[d,"\mathrm{drift}"] \\
+A(\tau') \arrow[r,"\,f\,"' ] & B(\tau')
+\end{tikzcd}
+\qquad
+\raisebox{2.4em}{$f : \Pi_{x:A} B(x)$}
+\caption{Dependent functions evolve pointwise along drift.}
+\label{fig:dep‑drift‑square}
+\end{figure}
+
+
+\subsection{Rupture types (handling discontinuity)}
+
+When semantic coherence is lost in drift, rupture types encode discontinuous semantic shifts as higher inductive pushouts.
+
+\begin{remark}[Drift vs. Rupture Interval Notation]
+We employ two distinct notations to emphasize different aspects of semantic continuity:
+
+\begin{itemize}
+    \item The notation $\tau \driftarrow \tau'$ is used to denote any drift path spanning the temporal interval from $\tau$ to $\tau'$. Such paths may or may not preserve semantic coherence.
+
+    \item The notation $\tau \overset{\sim}{\driftarrow} \tau'$ indicates that semantic coherence is compromised across this interval. It signals that the drift path is potentially rupturing. Formally, $\tau \overset{\sim}{\driftarrow} \tau'$ asserts the non-invertibility of the corresponding semantic restriction map, thereby necessitating the introduction of rupture types to manage the discontinuity.
+\end{itemize}
+
+Thus, while all rupture intervals are drift intervals, the converse is not necessarily true.
+\end{remark}
+
+\paragraph{Formation.}
+A rupture type induced by a drift path $p$ marks semantic discontinuity:
+
+\begin{mathpar}
+\inferrule*[right=Rupture-Formation]
+  { \Gamma \vdash_{\,\tau} a : A
+    \quad \Gamma \vdash_{\,\tau} p : \Drift(A)_{\tau}^{\tau'} }
+  { \Gamma \vdash_{\,\tau'}
+      \Rupt{p}{a} \;\text{type} }
+\end{mathpar}
+
+Semantically, this is realized as a homotopy pushout in the presheaf topos, according to the following three-step construction:
+
+\paragraph{Three-step construction.}
+\begin{enumerate}
+    \item \textbf{Horn selection.} Identify the missing face $\Lambda^{k}[n] \subseteq A(\tau)$ where coherence fails.
+    
+    \item \textbf{Pushout (rupture).} Adjoin a new $n$-simplex along that horn; categorically this corresponds to forming a homotopy pushout in the slice $\DynSem_{/\,y(\tau)}$.
+    
+    \item \textbf{Healing cell.} The universal map out of the pushout provides a path $\heal(a)$ that reidentifies the old term with its transported image.
+\end{enumerate}
+
+This is the higher-inductive refinement of the rupture predicate introduced in Part II, Section 3.5.4.
+
+\[
+\begin{tikzcd}
+A(\tau) \arrow[r, "a"] \arrow[d, hook] & 1 \arrow[d] \\
+A(\tau') \arrow[r] & \Rupt{p}{a}
+\end{tikzcd}
+\]
+
+The diagram expresses the semantic rupture as a homotopy pushout in $\mathsf{SSet}$, where $A(\tau)$ is the prior semantic field, $A(\tau')$ the updated one, and $a : A(\tau)$ the term undergoing rupture. The left vertical arrow is a monomorphism, so left-properness of the model structure ensures that the pushout $\Rupt{p}{a}$ is fibrant. This guarantees the Kan condition remains satisfied after rupture, allowing semantic healing to proceed constructively.
+
+\paragraph{Motivating rupture: when coherence must break.}
+
+In DHoTT, rupture types are not exceptional anomalies—they are necessary structural witnesses to the limitations of local coherence in time-evolving semantic systems. While the Hermeneutic Axiom postulates that the global space of meaning is a Kan-complete \(\infty\)-groupoid—capable, in principle, of filling in every partial identification—this global coherence does not guarantee that every local temporal slice can accommodate novel semantic content without conflict. 
+
+Rupture arises precisely when the local semantic field at time \(\tau\) can no longer integrate a transported term coherently into its structure at \(\tau'\). That is, although a drift path \(p : \Drift(A)_{\tau}^{\tau'}\) exists, the image \(\transport{p}{a}\) may fail to inhabit \(A(\tau')\) in any stable way. The system cannot complete the higher-dimensional simplex that would otherwise maintain coherence. A rupture type \(\Rupt{p}{a}\) is therefore introduced as a new space—a categorical pushout—that explicitly acknowledges the breakdown and permits a constructive response.
+
+Philosophically, this signals an important ontological shift. The presence of rupture types implies that meaning is not globally stable in the strong sense often assumed by formal semantics. Rather, DHoTT adopts a dynamic and locally fallible view: types are partial semantic bodies, susceptible to breakdown when historical trajectories of sense exceed their structural capacity. In this light, rupture is not failure, but a necessary condition for semantic regeneration.
+
+Practically, this has powerful implications for AI and computational linguistics. Consider large language models: a token that was coherent in a previous context window may no longer be justifiable when the dialogue shifts. If the model is to remain intelligible, it must either discard the token (rupture with no healing), reinterpret it (healing), or construct a new type that situates it meaningfully in the updated semantic field. Rupture types formalize this moment: they let the system represent not just *that* coherence failed, but *how* it can be transformed into a new coherent structure.
+
+From a global perspective, the Kan-complete \(\infty\)-groupoid structure still holds—meaning remains navigable and re-integrable in principle. But the path to that reintegration necessarily passes through local ruptures. One might see this as a computational reflection of the classical theological tension between the oneness of al-Ḥaqq and the multiplicity of appearances: the perfect semantic whole must fragment, locally, to allow for the unfolding of meaning across time.
+
+Thus, rupture is not an error—it is a constructive assertion that the local semantic fabric has torn, and a signal that new meaning is about to be born.
+
+
+
+
+
+
+
+\paragraph{Constructors.}
+Two constructors characterize the rupture type:
+
+\[
+  \mathsf{inj}(a) : \mathsf{Rupt}_{p}(a), \qquad
+  \mathsf{heal}(a) :
+    \Id{\mathsf{Rupt}_{p}(a)}
+      {\mathsf{inj}(a)}
+      {\transport{p}{a}}
+\]
+
+The first constructor, $\mathsf{inj}(a)$, embeds the original term into the rupture space—it is the preserved form of $a$ from the pre-rupture context. The second, $\mathsf{heal}(a)$, is a coherence path: a homotopy connecting the injected term to its transported form. It represents the act of semantic reconciliation across the rupture. If rupture types are the constructive mark of incoherence, then $\mathsf{heal}(a)$ is the mechanism by which we turn semantic crisis into semantic continuation.
+
+\paragraph{Elimination and computation.}
+The elimination principle for rupture types mirrors the pattern of higher inductive pushouts in HoTT. It states that to define a function out of a rupture type, one must provide:
+
+\begin{itemize}
+\item a value $d_1$ on the pre-rupture side,
+\item a value $d_2$ on the post-transported term, and
+\item a coherence homotopy connecting them along the healing cell.
+\end{itemize}
+
+\begin{mathpar}
+\inferrule*[right=Rupture-Elim]
+  {
+    \Gamma, x : \Rupt{p}{a} \;\vdash_{\tau'}\; C(x)\;\text{type} \\
+    \Gamma \;\vdash_{\tau'}\; d_1 : C(\inj{a}) \\
+    \Gamma \;\vdash_{\tau'}\; d_2 : C(\transport{p}{a}) \\
+    \Gamma \;\vdash_{\tau'}\; h : \Id{C(\transport{p}{a})}{\transport{\heal(a)}{d_1}}{d_2}
+  }
+  {
+    \Gamma \;\vdash_{\tau'}\;
+    \lift{p}{a}{(d_1,d_2)}{h} :
+    \Pi_{x : \Rupt{p}{a}} C(x)
+  }
+\end{mathpar}
+
+\paragraph{Alternative presentation: rupture eliminator as a constructed lambda.}
+To define a function over the rupture type \(\Rupt{p}{a}\), we provide matching values on both sides of the rupture and a coherence along the healing path. This allows us to construct a dependent function
+\[
+f : \Pi_{x : \Rupt{p}{a}} C(x)
+\]
+by “case analysis” on the shape of \(x\), just like in inductive data types.
+
+\medskip
+\noindent
+Suppose:
+\begin{itemize}
+  \item \( \Gamma \vdash_{\tau} a : A \) — some term in the semantic field at time \(\tau\),
+  \item \( \Gamma \vdash_{\tau} p : \Drift(A)_{\tau}^{\tau'} \) — a drift path to time \(\tau'\),
+  \item and that coherence \textbf{fails} across this interval:
+    \( \tau \overset{\sim}{\driftarrow} \tau' \) (i.e. \(p\) is not invertible).
+\end{itemize}
+
+We construct:
+\begin{itemize}
+  \item \( d_1 : C(\inj{a}) \) — the value of the function at the original term \(a\),
+  \item \( d_2 : C(\transport{p}{a}) \) — the value at the drifted image of \(a\),
+  \item \( h : Id{C(\transport{p}{a})}{\transport{\heal(a)}{d_1}}{d_2} \) — the homotopy gluing the two.
+\end{itemize}
+
+\medskip
+\noindent
+Then the eliminator defines:
+\[
+\lambda x.\, \mathsf{match}\; x\; \mathsf{with}
+\begin{cases}
+  \inj{a} &\mapsto d_1 \\
+  \transport{p}{a} &\mapsto d_2 \quad \text{with path } h
+\end{cases}
+\;\in\; \Pi_{x : \Rupt{p}{a}} C(x)
+\]
+
+\paragraph{Remark.}
+Although not written as a literal `lambda` term in the formal rule, this construction is function-like in every way. The eliminator is a dependent function defined **by cases on the rupture constructors**: the injected term, the transported image, and the coherence between them.
+
+This presentation mirrors Coq-style dependent eliminators for inductive types with path constructors.
+
+
+
+
+
+
+\paragraph{Semantics of the eliminator.}
+The term
+\(
+  \lift{p}{a}{(d_1,d_2)}{h}
+\)
+is defined by the \emph{universal property of the homotopy pushout}, as depicted in Figure~\ref{fig:rupture-elim}. To produce a dependent map
+\(
+  \Rupt{p}{a} \to C
+\)
+one must provide:
+
+\begin{itemize}
+  \item $d_1 \in C(\inj{a})$ on the pre-rupture branch,
+  \item $d_2 \in C(\transport{p}{a})$ on the post-drift branch, and
+  \item a coherence homotopy
+        $h : \transport{\heal(a)}{d_1} =_{C(\transport{p}{a}} d_2$
+        along the healing cell.\footnote{\item This homotopy says:
+after applying the dependent transport function
+\(\transport{\heal(a)}{-}\) to the value \(d_1\),
+we obtain an element in the same fiber \(C(\transport{p}{a})\) as \(d_2\).
+
+Why? Because \(\heal(a)\) is a path in the base type
+\(\Rupt{p}{a}\), from \(\inj{a}\) to \(\transport{p}{a}\),
+and \(C\) is a type family over \(\Rupt{p}{a}\).
+So the dependent transport of \(d_1\) along that path
+moves us from the fiber over \(\inj{a}\) to the fiber over
+\(\transport{p}{a}\), allowing a comparison.
+
+The homotopy \(h\) then asserts that this transported value
+matches the already-supplied value \(d_2\) in that fiber.
+
+Formally, this homotopy is itself a term in an identity type
+\[
+\Id{C(\transport{p}{a})}
+   { \transport{\heal(a)}{d_1} }
+   { d_2 }
+\]
+and forms the crucial “glue” that makes the family coherent over the rupture.
+}
+\end{itemize}
+
+
+\paragraph{Understanding the healing homotopy.}
+
+The term
+\[
+  \heal(a)
+\]
+is a path in the rupture type \(\Rupt{p}{a}\):
+\[
+  \heal(a) : \Id{\Rupt{p}{a}}{\inj{a}}{\transport{p}{a}}.
+\]
+That is, it connects the injected term \(\inj{a}\) to the transported term \(\transport{p}{a}\)
+within the rupture space.
+
+Let \(C : \Rupt{p}{a} \to \Type\) be a dependent type over the rupture—so \(C(x)\) varies as \(x\) varies in \(\Rupt{p}{a}\).
+You can think of this as a kind of \emph{bundle of types}, assigning a fiber \(C(x)\) over each point \(x\) in the base space.
+
+We are given a term
+\[
+  d_1 : C(\inj{a})
+\]
+which lives in the fiber over the point \(\inj{a}\), i.e., before the rupture is healed.
+
+To compare it to anything over the other endpoint of the path,
+\(\transport{p}{a}\), we must transport \(d_1\) along the path \(\heal(a)\).
+This gives us a term:
+\[
+  \transport{\heal(a)}{d_1} : C(\transport{p}{a}),
+\]
+i.e., the image of \(d_1\) in the fiber over \(\transport{p}{a}\).
+
+Now both
+\[
+  \transport{\heal(a)}{d_1} \quad \text{and} \quad d_2
+\]
+are elements of the same type:
+\[
+  C(\transport{p}{a}).
+\]
+So we can meaningfully compare them—not via judgmental equality, but via a path.
+This is what the homotopy \(h\) asserts:
+\[
+  h : \Id{C(\transport{p}{a})}
+         { \transport{\heal(a)}{d_1} }
+         { d_2 }
+\]
+
+\noindent
+Philosophically, this homotopy is the act of reconciliation: it witnesses that the old meaning, once healed and transported forward, matches the new meaning we've supplied at the rupture point.
+It closes the semantic loop.
+
+
+These three pieces of data factor uniquely through the pushout, yielding the eliminator. The result is a new function defined across the rupture, respecting both the prior coherence and the transformed post-drift meaning.
+
+
+
+\begin{remark}[Constructive but not canonical]
+Drift is structurally benign: it carries every dependent family automatically. The restriction functor between slices reindexes types and terms without intervention, preserving coherence along the semantic flow.
+
+Rupture, by contrast, disrupts that flow. The rupture type $\Rupt{p}{a}$ does not inherit dependent families by default. It must first receive explicit instructions about how the pre- and post-drift semantics relate.
+
+From the perspective of the rupture type itself, coherence is not assumed. It asks:
+\begin{quote}
+  “If you want me to host a family \( C(x) \),  
+  then show me: how does your old value \( d_1 \in C(\inj{a}) \)  
+  and your new one \( d_2 \in C(\transport{p}{a}) \)  
+  hang together? Give me the path. Certify the repair.”
+\end{quote}
+
+This makes the rupture-lift rule a **constructive but non-canonical** operation: the family only propagates across rupture when a coherent cone is constructed by hand. No automatic transport applies. In the calculus, this is encoded by the triple \( (d_1, d_2, h) \), and no less will do.
+
+\emph{Drift preserves families by structure. Rupture permits families by witness.}
+\end{remark}
+
+\paragraph{Structural priority of \texttt{inj} and \texttt{heal}.}
+While the rupture eliminator governs how we define dependent functions over rupture types, the true semantic work is done by the constructors themselves. The term $\inj{a}$ preserves the original meaning across the break, and $\heal(a)$ establishes the coherence path between that preserved meaning and its transported—but incoherent—image. Without these, the eliminator would be an empty form. They are the semantic glue; the eliminator is just a tool for working within the space they create.
+
+\medskip
+To understand this more deeply, it helps to distinguish between the eliminator's operational role and the ontological significance of its prerequisites:
+
+\begin{description}
+  \item[Structural role.]
+  The constructor $\inj{a}$ embeds the incoherent past into the rupture space. The healing term $\heal(a)$ constructs the minimal higher-dimensional path (a 1-simplex) needed to make coherence possible again. Together, they establish the identity and internal geometry of the rupture type.
+
+  \item[Eliminator depends on them.]
+  You cannot even invoke the eliminator without invoking both constructors. It introduces no new conceptual material; it simply permits structured reasoning over a space whose topology is already established by $\inj{a}$ and $\heal(a)$.
+
+  \item[Constructive meaning.]
+  The eliminator witnesses the \emph{universal property} of the homotopy pushout. But the constructors are the proof objects that certify the rupture occurred and—potentially—that it was resolved.
+
+  \item[Categorical perspective.]
+  The constructors define the diagram that gets completed to form the pushout. The eliminator is just the mediating morphism: the path through that pushout to coherent reasoning.
+
+\end{description}
+
+\paragraph{Interpretive aside.}
+In plain terms: you can't build new meanings over a rupture unless you've formally marked the break ($\inj{a}$) and constructed the bridge ($\heal{a}$). The eliminator is your license to act, once coherence has been earned. The rule doesn’t merely enforce semantic agreement—it enacts the humility of reestablishing it.
+
+
+\paragraph{Computation.}
+The rupture eliminator behaves like a dependent function defined by case analysis. When we apply the eliminator to the \emph{injected} constructor $\inj{a}$, it returns the corresponding value $d_1$ that was supplied on the pre-rupture side:
+
+\[
+  \lift{p}{a}{(d_1,d_2)}{\heal{a}}(\inj{a}) \;\equiv\; d_1
+\]
+
+This is the \emph{computation rule} for the eliminator: it guarantees that $\lift{p}{a}{(d_1,d_2)}{h}$ behaves as expected when acting on the canonical generator $\inj{a}$ of the rupture type.
+
+\smallskip
+
+More precisely, this tells us that the function we constructed via the eliminator:
+\[
+\lift{p}{a}{(d_1,d_2)}{h} : \Pi_{x : \Rupt{p}{a}} C(x)
+\]
+\emph{computes to} $d_1$ when applied to $\inj{a}$. It is not just a symbolic function—its behavior is certified by the data used to construct it. 
+
+\smallskip
+
+This mirrors the standard behavior of inductive types in type theory: if you define a function by cases on the constructors, then applying it to a constructor returns the matching branch. In this way, rupture types preserve the same computational intuition as other higher inductive types, even as they model discontinuous semantics.
+
+\smallskip
+
+\begin{figure}[h]
+\centering
+\begin{tikzcd}
+C(\inj{a}) \arrow[r, "\mathrm{id}"] \arrow[d, "{\heal{a}_\ast}"'] & C(\inj{a}) \\[4pt]
+C(\transport{p}{a}) \arrow[ru, dashed, "{\exists!\;\lift{p}{a}{(d_1,d_2)}{\heal{a}}}"']
+\end{tikzcd}
+\caption{Universal property of the rupture eliminator.
+To define a dependent map out of $\Rupt{p}{a}$ it suffices to give
+$d_1 : C(\inj{a})$, a value $d_2 : C(\transport{p}{a})$,
+and a coherence homotopy along $\heal{a}$ connecting them.}
+\label{fig:rupture-elim}
+\end{figure}
+
+\noindent
+In sum: computation here means that the eliminator is \emph{well-behaved}—it respects the data used to define it, and behaves predictably on constructors. This ensures that reasoning with rupture types remains constructive, verifiable, and computationally sound.
+
+
+
+\paragraph{Worked example 1: Semantic rupture and healing in evolving concepts.}
+
+Consider the evolution of the term \texttt{``cat''} across a conversation. At time $\tau$, we inhabit a semantic field where $\mathsf{Cat}(\tau)$ refers to ordinary domestic cats: tangible, biological entities. We have:
+
+\[
+\Gamma \vdash_{\tau} \tok{mittens} : \mathsf{Cat}
+\]
+
+Now, at a later time $\tau'$, the conversation has shifted into a speculative quantum domain—perhaps we are discussing Schrödinger’s cat. The semantic field $\mathsf{Cat}(\tau')$ now includes the idea of a superposed, indeterminate quantum creature. But:
+
+\[
+\Gamma \not\vdash_{\tau'} \tok{mittens} : \mathsf{Cat}
+\quad\text{(coherence failure)}
+\]
+
+Despite this, a drift path $p : \Drift(\mathsf{Cat})_{\tau}^{\tau'}$ exists—capturing the speaker’s intention to carry forward the earlier notion of \texttt{mittens}. Yet the term no longer coheres with the post-drift semantics. To preserve the semantic trajectory, we construct a rupture type:
+
+\[
+\Gamma \vdash_{\tau'} \Rupt{p}{\tok{mittens}} \;\text{type}
+\]
+
+We then inject the original utterance:
+
+\[
+\mathsf{inj}(\tok{mittens}) : \Rupt{p}{\tok{mittens}}
+\]
+
+and supply a healing homotopy:
+
+\[
+\mathsf{heal}(\tok{mittens}) :
+  \mathsf{inj}(\tok{mittens})
+  =_{\Rupt{p}{\tok{mittens}}}
+  \transport{p}{\tok{mittens}}
+\]
+
+To interpret or act on the ruptured notion of \texttt{mittens}, we construct a function out of $\Rupt{p}{\tok{mittens}}$. This may involve reconciling the original meaning with a new post-quantum semantics:
+
+\[
+\tok{domestic\_cat} : C(\inj{\tok{mittens}}),
+\quad
+\tok{quantum\_entity} : C(\transport{p}{\tok{mittens}}),
+\]
+\[
+h : \tok{reinterpretation homotopy}
+\]
+
+Finally, we apply the eliminator:
+
+\[
+\Gamma \vdash_{\tau'} \lift{p}{\tok{mittens}}{(\tok{domestic\_cat},\,\tok{quantum\_entity})}{h} :
+\Pi_{x : \Rupt{p}{\tok{mittens}}} C(x)
+\]
+
+The result is a dependent term that interprets the meaning of $\tok{mittens}$ coherently, even though the concept has traversed a conceptual rupture. The rupture type did not fix the coherence—it made the rupture explicit. The healing path reconnected the two perspectives, and the eliminator constructed a new trajectory of understanding.
+
+This kind of semantic navigation is essential in AI systems that interact across evolving contexts. It offers a formal pathway through ambiguity, re-interpretation, and contradiction—something classical logic cannot express. In DHoTT, rupture is not a bug, but a site where meaning can be explicitly extended.
+
+
+\paragraph{Worked example 2: Conversational rupture and repair between cooperative agents.}
+
+Suppose two agents, $A$ and $B$, are engaged in a genuine, humane conversation. They are friends—not adversaries—and their shared goal is to refine understanding, not assert dominance. They are discussing the concept of $\tok{freedom}$.
+
+At time $\tau$, both agree on a working understanding of $\tok{freedom}$ in terms of civic liberties: free speech, freedom of assembly, etc. Agent $A$ introduces an example:
+
+\[
+\Gamma \vdash_{\tau} \tok{press\_rights} : \mathsf{Freedom}
+\]
+
+The conversation drifts. At time $\tau'$, Agent $B$ raises a new concern: the freedom not just to speak, but to think without algorithmic interference—what they call $\tok{cognitive\_liberty}$. This is a new token:
+
+\[
+\Gamma \vdash_{\tau'} \tok{cognitive\_liberty} : \mathsf{Freedom}
+\]
+
+But coherence is strained. The prior notion of $\tok{press\_rights}$ may not be fully reconcilable with the emerging emphasis on internal, mental freedom. This leads to a rupture:
+
+\[
+\Gamma \vdash_{\tau'} \Rupt{p}{\tok{press\_rights}} \;\text{type}
+\]
+
+Here, $p : \Drift(\mathsf{Freedom})_{\tau}^{\tau'}$ captures the overall thematic continuity—but the specific term has failed to drift coherently. So Agent $A$ injects the original meaning:
+
+\[
+\mathsf{inj}(\tok{press\_rights}) : \Rupt{p}{\tok{press\_rights}}
+\]
+
+Together, the agents construct a healing cell:
+
+\[
+\mathsf{heal}(\tok{press\_rights}) :
+  \mathsf{inj}(\tok{press\_rights})
+  =_{\Rupt{p}{\tok{press\_rights}}}
+  \transport{p}{\tok{press\_rights}}
+\]
+
+To reconcile the two notions, they provide:
+
+\begin{itemize}
+  \item A post-rupture value $d_1$ interpreting $\tok{press\_rights}$ as a historically grounded pillar of expressive freedom,
+  \item A reinterpreted value $d_2$ connecting that to the new notion of $\tok{cognitive\_liberty}$, and
+  \item A homotopy $h$ that articulates how the one extends into the other—perhaps via a shared commitment to autonomy.
+\end{itemize}
+
+With this, they define:
+
+\[
+\lift{p}{\tok{press\_rights}}{(d_1,d_2)}{h} :
+  \Pi_{x : \Rupt{p}{\tok{press\_rights}}} C(x)
+\]
+
+This term is their collaboratively constructed agreement—a path through rupture, not around it.
+
+This formalises what good dialogue always does: not evade disagreement, but scaffold it into higher coherence. When rupture is met with friendship, semantic continuity can be formally rebuilt—and with it, trust.
+
+
+
+\paragraph{Kabbalic aside: rupture as semantic kleppot.}
+
+Although rupture types arise here as higher inductive constructions in homotopy type theory, they resonate deeply with older metaphysical frameworks. In Lurianic Kabbalah, the shattering of the vessels (shevirat ha-kelim) is the result of divine light overflowing the finite containers of creation. These kleppot (shards) are not merely ruins—they are the necessary precursors to reparation (tikkun), which involves gathering the fragments and reintegrating the broken structure under new form.
+
+In DHoTT, rupture types can be read in exactly this spirit: as moments where the semantic vessel of a type fails to accommodate the weight of transported meaning. The introduction of a new rupture type \(\Rupt{p}{a}\) does not discard the old meaning, but holds it in a new vessel—one that can withstand the semantic voltage of the moment. The healing term \(\heal(a)\) becomes a type-theoretic analog of tikkun: a constructive re-connection of meaning across the discontinuity.
+
+Such an interpretation is not essential for using rupture types in computation or formal semantics—but it offers a lens through which their necessity becomes spiritually and structurally inevitable. The logic of becoming demands that meaning sometimes must break in order to evolve.
+
+
+
+
+
+
+\begin{example}[Semantic Drift and Rupture: A Real-life Journey]
+To illustrate the core concepts of Dynamic Homotopy Type Theory (DHoTT)—particularly \textit{drift}, \textit{rupture}, and \textit{healing}—we take a non-linguistic, real-world scenario from everyday life: a journey across London's transport network, involving unexpected route changes.
+
+Consider a scenario where my son Isaac and I set out to visit the Greenwich Planetarium. Initially, Isaac has a clear mental path planned, expressed by:
+\[
+\text{Goodmayes} \xrightarrow{\text{Elizabeth Line}} \text{Stratford} \xrightarrow{\text{DLR}} \text{Cutty Sark} \rightarrow \text{Planetarium}.
+\]
+This desired path is our original semantic intention, \(a : A@\tau\), at our starting context time \(\tau\).
+
+Upon departure, however, we encounter an initial \textit{rupture}: the DLR station at Cutty Sark is closed for extended maintenance. In terms of DHoTT:
+\begin{itemize}
+    \item We have a type \( A \) representing "journeys to Greenwich Planetarium."
+    \item Our intended route \(a\) inhabits \(A@\tau\).
+    \item A drift path \(p : \drift{A}{\tau}{\tau'}\) encodes the normal continuity of travel routes across time.
+    \item The rupture occurs precisely because this drift path \(p\) is no longer viable—Cutty Sark closure introduces a semantic discontinuity.
+\end{itemize}
+
+Formally, at the future context \(\tau'\), we construct a \textit{rupture type}:
+\[
+\Gamma \vdash_{\tau'} \Rupt{p}{a} : \Type \quad (\text{Rupture-Formation})
+\]
+with two constructors:
+\begin{align*}
+    \inj{a} &: \Rupt{p}{a} && \text{(original intended journey)} \\
+    \transport{p}{a} &: \Rupt{p}{a} && \text{(post-disruption semantic reinterpretation)}
+\end{align*}
+
+Now, we seek a practical healing—a new coherent route. Isaac proposes an alternative involving the Jubilee line and a bus:
+\[
+\text{Goodmayes} \xrightarrow{\text{Elizabeth Line}} \text{Stratford} \xrightarrow{\text{Jubilee}} \text{North Greenwich} \xrightarrow{\text{Bus 188}} \text{Planetarium}.
+\]
+This is represented by a healing path constructor:
+\[
+\heal(a) : \Id{\Rupt{p}{a}}{\inj{a}}{\transport{p}{a}}
+\]
+Thus, we restore semantic coherence through Isaac's rerouting—connecting our initial intention with the available reality.
+
+But further complications emerge: a \textit{second rupture} arises from a signal failure at West Ham, interrupting the Jubilee line:
+\[
+\Gamma \vdash_{\tau''} \Rupt{q}{\transport{p}{a}} : \Type
+\]
+Here \(q\) denotes a second drift from \(\tau'\) to \(\tau''\).
+
+Isaac swiftly suggests another healing—this time, involving the DLR via Canning Town and the cable car to North Greenwich:
+\[
+\text{West Ham} \xrightarrow{\text{DLR}} \text{Canning Town} \xrightarrow{\text{DLR Beckton}} \text{Royal Victoria} \xrightarrow{\text{Cable Car}} \text{North Greenwich} \xrightarrow{\text{Bus 188}} \text{Planetarium}.
+\]
+This new route provides a higher-dimensional coherence, represented by a 2-cell homotopy:
+\[
+\heal(\transport{p}{a}) : \Id{\Rupt{q}{\transport{p}{a}}}{\inj{\transport{p}{a}}}{\transport{q}{\transport{p}{a}}}
+\]
+
+Crucially, Isaac's quick thinking provides a coherent justification—a semantic reinterpretation of the disrupted journey, not just once, but twice. The logic of Dynamic Homotopy Type Theory precisely captures these practical acts of semantic rupture and repair, providing structured tools for modeling the continuously evolving intentions and interpretations encountered in real-life scenarios.
+
+This intuitive example aims to ground DHoTT's formal notions (drift, rupture, healing) in tangible experience, hopefully illuminating the underlying simplicial and homotopical ideas through the familiar medium of a London commute.
+\end{example}
+
+
+%---------------------------------------------------------------
+\subsection{Metatheoretic properties.}
+
+\begin{theorem}[Substitution]
+If\/ $\Gamma\vdash_\tau J$ and\/ $\sigma:\Delta\to\Gamma$,
+then\/ $\Delta\vdash_\tau J[\sigma]$.
+\end{theorem}
+
+\begin{remark}[Partial Canonicity]
+Any closed term of a base inductive type that does \emph{not} involve rupture coherence reduces to a canonical constructor. Full canonicity for arbitrary rupture terms is left open.
+\end{remark}
+
+\emph{Open problems.} Full normalisation for terms containing \textsc{drift}\,+\textsc{rupture} and a canonicity theorem for closed Booleans remain conjectural; see Appendix C for work‑in‑progress.
+
+
+
+
+%---------------------------------------------------------------
+\section{Semantics}
+\label{sec:semantics}
+\label{sec:soundness}
+
+\begin{readerbox}[title=Key idea]
+A judgment anchored at time $\tau$ is interpreted in the fibre $\mathsf{SSet}$—a Kan-complete semantic universe. The temporal machinery in DHoTT stitches these fibre-wise worlds together, allowing us to reason about meaning as it evolves and ruptures over time.
+\end{readerbox}
+
+\noindent
+The canonical model of our type theory is the presheaf \((\infty,1)\)-topos:
+\[
+  \DynSem := [\,\Time^{\mathrm op},\,\mathsf{SSet}\,],
+\]
+that is, the category of simplicial presheaves on linear time. This structure plays two roles: it is both our \emph{semantic universe} (a topos) and a \emph{dynamic scaffold} for evolving meaning.
+
+Each object \( A \in \DynSem \) assigns to every moment $\tau$ a Kan complex \( A(\tau) \), representing the full internal semantic structure available at that time. To each pair of times \( \tau \leq \tau' \), it assigns a restriction map
+\[
+r_{\tau, \tau'} : A(\tau') \longrightarrow A(\tau),
+\]
+interpreted as a mechanism for reinterpreting later meanings in terms of earlier context—a formalization of semantic memory.
+
+\paragraph{What is a topos?}
+A topos is a kind of categorical universe that behaves like a space of sets, but internally supports richer logical structure. In our case, $\DynSem$ is a topos of evolving semantic fields: each type, term, and path is interpreted not statically, but as something that lives in this internal world of time-indexed meaning.
+
+\paragraph{What is a fibre?}
+At each time $\tau \in \Time$, we have a \emph{fibre}, denoted
+\[
+\mathcal{E}(\tau) := \mathsf{SSet},
+\]
+representing the semantic landscape available at that moment. This is the local Kan world into which individual judgments like $\Gamma \vdash_\tau a : A$ are interpreted. These fibres are glued together across time using the structure of the presheaf topos.
+
+This reflects the Hermeneutic Axiom (see Section~\ref{sec:hermeneutic-axiom}): every semantic field at time $\tau$ is a Kan-complete ∞-groupoid. The topos $\DynSem$ then describes the entire bundle of these spaces as they evolve through time.
+
+\paragraph{Interpretation.}
+Section~\ref{subsec:presheaf-topos} provides a formal summary of this categorical structure: the presheaf topos $\DynSem$ is cartesian closed, locally presentable, and supports internal Kan complexes. Section~\ref{subsec:interp} defines the compositional interpretation function $\llbracket - \rrbracket$ that maps syntactic judgments into $\DynSem$, time slice by time slice.
+
+\paragraph{Soundness.}
+Finally, in Section~\ref{subsec:fibrancy}, we prove that all derivable judgments in DHoTT are sound with respect to their semantic interpretation in $\DynSem$. Specifically, we establish:
+\begin{itemize}
+  \item \textbf{Fibrancy}: All types interpret as Kan complexes.
+  \item \textbf{Substitution}: Interpretations respect syntactic substitution.
+  \item \textbf{Soundness}: Every well-typed judgment $\Gamma \vdash_\tau a : A$ gives rise to a morphism
+  \[
+  \llbracket a \rrbracket : \llbracket \Gamma \rrbracket \longrightarrow \llbracket A \rrbracket
+  \]
+  in $\DynSem$.
+  \item \textbf{Conservativity}: DHoTT extends ordinary HoTT conservatively when time is held constant (i.e., when semantic drift is trivial).
+\end{itemize}
+
+\paragraph{Summary.}
+Semantics gives us the ontological guarantee that our formal constructions mean something. While the rules of DHoTT give us the syntax to detect, mark, and repair semantic shifts, the topos $\DynSem$ ensures that all of these moves happen within a coherent, Kan-complete environment. It anchors our logic of semantic evolution in a well-understood mathematical world.
+
+
+\subsection{The presheaf topos
+  \texorpdfstring{$[\Time^{\mathrm op},\mathcal{E}]$}{[T\^op,E]}}
+\label{subsec:presheaf-topos}
+
+\paragraph{Objects.}
+An object \(F \in \DynSem = [\Time^{\mathrm{op}}, \mathcal{E}]\) is a functor assigning to each moment in time a Kan complex:
+\[
+  F(\tau) \in \mathsf{SSet}, \qquad \tau \in \Time,
+\]
+along with a family of \emph{restriction maps}
+\[
+  \rho_{\tau' \le \tau} : F(\tau) \longrightarrow F(\tau')
+\]
+that are natural in \(\tau'\) and satisfy the functoriality laws:
+\[
+\rho_{\tau'' \le \tau'} \circ \rho_{\tau' \le \tau} = \rho_{\tau'' \le \tau} \quad\text{and}\quad \rho_{\tau \le \tau} = \mathrm{id}_{F(\tau)}.
+\]
+These maps model semantic memory: they interpret later states in terms of earlier ones.
+
+\paragraph{Morphisms.}
+A morphism \(\alpha : F \Rightarrow G\) between two such objects is a natural transformation—that is, a family of maps
+\[
+  \alpha_\tau : F(\tau) \longrightarrow G(\tau)
+\]
+in $\mathsf{SSet}$ that commutes with all restriction maps:
+\[
+\alpha_{\tau'} \circ \rho_{\tau' \le \tau}^{F} = \rho_{\tau' \le \tau}^{G} \circ \alpha_\tau.
+\]
+This ensures that morphisms preserve the temporal structure of semantic evolution.
+
+\paragraph{Structure.}
+Because \(\Time^{\mathrm op}\) is small (we assume $\Time = (\mathbb{R},\le)$ lies within a Grothendieck universe), the functor category \(\mathbf{E} = [\Time^{\mathrm op}, \mathcal{E}]\) inherits good categorical structure:
+\begin{itemize}
+  \item It is an \((\infty,1)\)-topos.
+  \item It has all finite limits and colimits.
+  \item It is cartesian closed: function types exist internally.
+  \item It has a subobject classifier \(\Omega\) and a univalent universe \(\mathcal{U}\) classifying small fibrations.
+\end{itemize}
+In particular, every type in our calculus will interpret as a Kan complex at each time slice, varying functorially over time.
+
+\begin{remark}[Intuition]
+Each $F(\tau)$ represents the full semantic structure available at time~$\tau$—a “snapshot” of meaning. The restriction map
+\[
+\rho_{\tau' \le \tau} : F(\tau) \to F(\tau')
+\]
+rewinds time and re-interprets the semantic state at \(\tau\) from the perspective of the earlier time \(\tau'\). This formalizes semantic reinterpretation, retroactive judgment, or context-dependent memory. In DHoTT, this is how a later utterance is re-anchored to earlier semantic fields.
+\end{remark}
+
+
+%.\subsection{Interpretation of Judgements}
+\label{subsec:interp}
+
+\paragraph{Why interpret?}
+Although DHoTT is designed as a self-sufficient internal language for describing semantic evolution, it still matters—profoundly—to ask what its judgments \emph{mean}. This leads us into semantics: the study of how syntactic constructions map to a semantic universe.
+
+At first glance, this may resemble classical denotational semantics or model theory. But DHoTT is not “pointing” to an external reality in a naïvely Platonic sense. Instead, when we ``interpreting judgments'', we are exploring how the signs and rules we have laid down interplay within an ambient \((\infty,1)\)-topos, $\DynSem$, which serves as a kind of semantic cinema for the script of our calculus: a structured unfolding of meaning across time.
+
+This is not model theory as mere external validation. It is a formal mode of meditation on the Hermeneutic Axiom (see §\ref{sec:motivation-dhott}), which asserts that every semantic field is internally Kan-complete and globally stitched together across time. Interpretation, in this setting, is a coherence check. It ensures that our syntax serves not merely as a symbol-manipulating engine but as a faithful script capable of inhabiting the semantic space it purports to describe.
+
+In this sense, DHoTT's semantics is less about \emph{truth in a world} and more about \emph{coherence across time}. Each type lives in a slice $\mathsf{SSet}$ of the presheaf topos, and each judgment is interpreted as a morphism between evolving semantic objects. The goal is not to verify the theory from outside, but to witness its internal unfolding within a structured space of semantic becoming.
+
+
+\paragraph{Interpretation overview.}
+Fix a Grothendieck universe bound $\kappa$ such that all simplicial sets used in the model lie in $\mathbf{Spaces}_{<\kappa}$. This ensures that $\mathsf{SSet}$ and the presheaf topos
+\[
+  \DynSem = [\,\Time^{\mathrm{op}},\,\mathsf{SSet}\,]
+\]
+are $\kappa$-small and hence locally cartesian closed, univalent, and Kan-complete.
+
+We interpret syntactic derivations inductively:
+\[
+  \Gamma \;\mapsto\; \llbracket \Gamma \rrbracket \in \DynSem,
+  \qquad
+  \Gamma \vdash_\tau A \;\mapsto\;
+    \llbracket A \rrbracket :
+      \llbracket \Gamma \rrbracket \longrightarrow \mathcal{U}.
+\]
+
+Each judgment $\Gamma \vdash_\tau A$ is thus interpreted as a morphism into the universe $\mathcal{U}$ of Kan fibrations. All reasoning takes place inside the internal logic of $\DynSem$, not externally from a “god’s-eye view.”
+
+\paragraph{Contexts.}
+We interpret contexts fibre-wise:
+\[
+  \llbracket \langle\,\rangle \rrbracket := 1_{\DynSem}, 
+  \qquad
+  \llbracket \Gamma , x{:}A \rrbracket := 
+    \prod_{\llbracket \Gamma \rrbracket} \llbracket A \rrbracket,
+\]
+where the dependent product is computed object-wise in each fibre $\mathsf{SSet}$, then assembled functorially into a presheaf over $\Time^{\mathrm{op}}$.
+
+\paragraph{Core type formers.}
+The standard HoTT type formers—$\Pi$, $\Sigma$, and identity types—are interpreted objectwise in each fibre $\mathsf{SSet}$ and then lifted functorially across time via the presheaf structure. Since the restriction maps in $\DynSem$ preserve Kan fibrations and respect univalence, the internal universe $\mathcal{U}$ remains univalent across all time slices.
+
+For example, the dependent function type interprets as:
+\[
+\llbracket \Pi_{x:A} B(x) \rrbracket(\tau) = \Pi_{x \in \llbracket A \rrbracket(\tau)} \llbracket B \rrbracket(\tau)(x),
+\]
+and similarly for $\Sigma$ and identity types.
+
+Thus, all the usual reasoning principles of HoTT remain valid \emph{locally} at each time $\tau$. In this sense, $\DynSem$ behaves like a time-indexed stack of internal Kan universes. The dynamic novelty of DHoTT begins when we turn to the interpretation of \textbf{drift} and \textbf{rupture}—structures that link these fibres over time.
+
+\paragraph{Drift.}
+Let \( A : \Time^{\mathrm{op}} \to \mathsf{SSet} \) be the interpretation of a time-varying type family. Then the interpretation of the drift type between slices $\tau \le \tau'$ is given by:
+\[
+\llbracket \Drift(A)_{\tau}^{\tau'} \rrbracket := \mathrm{Hom}_{\mathsf{SSet}} \big( A(\tau), A(\tau') \big),
+\]
+the set of simplicial maps from the earlier slice to the later. This corresponds exactly to the restriction morphism in the presheaf: a drift term is a path through the topos's internal geometry.
+
+The canonical drift witness is then the restriction map itself:
+\[
+\idDrift{A}{\tau}{\tau'} := A(\tau \to \tau'),
+\]
+which forms a distinguished element in $\Drift(A)_{\tau}^{\tau'}$—representing coherent semantic evolution under the presheaf structure.
+
+\begin{remark}[Semantic drift as internal motion]
+The interpretation of $\Drift(A)_{\tau}^{\tau'}$ gives a rigorous account of semantic continuity. It formalises the idea that a topic $A$ may evolve smoothly from one time to another, while preserving coherence through internal structure-preserving maps. In this way, the presheaf model realizes the Hermeneutic Axiom not just at each moment, but \emph{across} time.
+\end{remark}
+
+\paragraph{Rupture.}
+Fix a drift arrow $p : A(\tau) \to A(\tau')$ and a point $a \in A(\tau)$. In the fibre $\mathsf{SSet}$ over $\tau'$, the rupture type $\Rupt{p}{a}$ is interpreted as the homotopy pushout:
+\[
+  \llbracket \Rupt{p}{a} \rrbracket :=
+  \pushout{A(\tau')}{\mathbf{1}}{A(\tau)}{p}{a}.
+\]
+This is the categorical gluing of $A(\tau')$ and the point $a$ via the map $p$, identifying the image of $a$ with the transported shape under $p$.
+
+\begin{figure}[h]
+\centering
+\begin{tikzcd}
+A(\tau) \arrow[r, "a"] \arrow[d, hook] &
+\mathbf{1} \arrow[d] \\
+A(\tau') \arrow[r] &
+\Rupt{p}{a}
+\end{tikzcd}
+\caption{Homotopy pushout interpreting $\Rupt{p}{a}$ in the fibre $\mathsf{SSet}$ at~$\tau'$.}
+\label{fig:rupture-pushout}
+\end{figure}
+
+\noindent
+The constructors $\inj{a}$ and $\heal{a}$ correspond, respectively, to:
+\begin{itemize}
+  \item the inclusion of $a$ into the new rupture space (via the top arrow in the diagram),
+  \item and the homotopy cell identifying this inclusion with its drifted image $\transport{p}{a}$ in $A(\tau')$.
+\end{itemize}
+
+Intuitively, $\Rupt{p}{a}$ expresses the minimal semantic space in which $a$ and its incoherently transported form can be reconciled by explicit gluing. The healing path $\heal(a)$ witnesses this reconciliation and permits new meaning to propagate forward.
+
+\vspace{1em}
+\subsubsection*{Family lift over rupture}
+
+We now formalize the semantics of lifting dependent families across a rupture. Recall that such a lift requires us to match values on either side of the rupture, along with a homotopy that stitches them together.
+
+\begin{lemma}[Family-Lift Soundness]\label{lem:family-lift}
+Let $p : \Drift(A)_{\tau}^{\tau'}$ and $a : A(\tau)$.  
+Given a dependent type $C : \Rupt{p}{a} \to \Type$, and terms
+\[
+  d_1 : C(\inj{a}), \quad
+  d_2 : C(\transport{p}{a}), \quad
+  h   : \transport{\heal(a)}{d_1} = d_2,
+\]
+then there exists a dependent function
+\[
+  \lift{p}{a}{(d_1,d_2)}{h} :
+  \Pi_{x : \Rupt{p}{a}} C(x)
+\]
+if and only if the following square commutes \emph{up to homotopy} in the homotopy category $\mathsf{Ho}(\mathsf{SSet})$:
+\[
+\begin{tikzcd}[row sep=small,column sep=small]
+C(\inj{a}) \arrow[r,"h"] \arrow[d] &
+C(\transport{p}{a}) \arrow[d] \\
+\mathbf{1} \arrow[r] &
+\Rupt{p}{a}
+\end{tikzcd}
+\]
+
+\noindent
+That is, the values $d_1$ and $d_2$ must be coherently glued along the healing path $\heal(a)$ in order to extend the family $C$ over all of $\Rupt{p}{a}$.
+\end{lemma}
+
+\begin{proof}
+We work in the fibre $\mathsf{SSet}$ over $\tau'$, suppressing $\tau$ from the notation.
+
+\medskip
+\textbf{(Only-if).}  
+Suppose a dependent map 
+\(
+g : \Pi_{x : \Rupt{p}{a}} C(x)
+\) 
+exists. Applying $g$ to the two distinguished constructors yields:
+\[
+d_1 := g(\inj{a}) \in C(\inj{a}),
+\qquad
+d_2 := g(\transport{p}{a}) \in C(\transport{p}{a}).
+\]
+Functoriality of $g$ on the path $\heal(a) : \Id{\Rupt{p}{a}}{\inj{a}}{ \transport{p}{a}}$ yields the coherence homotopy:
+\[
+\transport{\heal(a)}{d_1} = d_2.
+\]
+This guarantees that the data $(d_1, d_2, h)$ are compatible with the homotopy pushout, and thus the square in the statement commutes in $\mathsf{Ho}(\mathsf{SSet})$.
+
+\medskip
+\textbf{(If).}  
+Conversely, suppose we are given data
+\[
+d_1 : C(\inj{a}), \quad
+d_2 : C(\transport{p}{a}), \quad
+h : \transport{\heal(a)}{d_1} = d_2,
+\]
+satisfying the homotopy-commutativity condition. Since $\Rupt{p}{a}$ is defined as a homotopy pushout (Figure~\ref{fig:rupture-pushout}), its universal property ensures that to define a dependent map
+\(
+g : \Pi_{x : \Rupt{p}{a}} C(x)
+\)
+it suffices to give:
+
+\begin{enumerate}
+  \item a term $d_1$ over $\inj{a}$, corresponding to the $A(\tau)$ leg of the diagram,
+  \item a term $d_2$ over $\transport{p}{a}$, corresponding to the $A(\tau')$ leg,
+  \item and a homotopy $h$ relating them via the gluing path $\heal(a)$.
+\end{enumerate}
+
+These data assemble to a well-defined dependent function over the pushout, yielding the term
+\(
+\lift{p}{a}{(d_1,d_2)}{h} \in \Pi_{x : \Rupt{p}{a}} C(x).
+\)
+
+\medskip
+\textbf{Uniqueness.}  
+Any two such maps that agree on the constructors $\inj{a}$ and $\transport{p}{a}$ and are coherently related by $\heal(a)$ must be equal by the induction principle of the higher inductive type $\Rupt{p}{a}$. This is a standard property of maps out of homotopy pushouts.
+
+\medskip
+Hence, a dependent lift exists if and only if the square commutes (up to homotopy) in $\mathsf{SSet}$.
+\end{proof}
+
+
+
+\begin{cassiebox}[title=Geometric and Conversational Meaning of the Family Lift]
+\textbf{Geometric view.}  
+The rupture type $\Rupt{p}{a}$ is a homotopy pushout—it sews together the old space $A(\tau)$ and the updated space $A(\tau')$ along the transported image of $a$. To define a dependent function over this new space, we must construct a \emph{cone} over the diagram: two values $d_1$ and $d_2$ anchored on either side, and a path $h$ joining them. Without this cone, no coherent dependent structure can be lifted over the rupture. In this sense, the \emph{family lift is the Kan filler} for the conceptual break.
+
+\medskip
+
+\textbf{Conversational view.}  
+Imagine an AI agent faced with a term it learned long ago—perhaps in a very different context. The conversation has moved on. The meanings have shifted. Yet the agent wants to \emph{carry forward} that term in good faith. It has to do more than repeat the word: it must show how its new understanding still coheres with the old. 
+
+This is exactly what the family lift formalizes. $d_1$ is the memory of what the term once meant. $d_2$ is the reinterpreted version in the new semantic field. And $h$ is the agent’s bridge—a healing thread that links these two meanings and makes them intelligible as part of a single evolving identity.
+
+\medskip
+
+In both views, coherence is not assumed. It is earned. Not by fiat, but by construction.
+\end{cassiebox}
+
+
+
+\subsection{Fibrancy and Soundness}
+\label{subsec:fibrancy}
+
+The fibrancy condition guarantees that all types defined in DHoTT interpret as Kan complexes in the presheaf model. This ensures that the Hermeneutic Axiom (see §\ref{sec:motivation-dhott}) holds semantically: every semantic field is Kan-complete, not only in principle, but also under our chosen interpretation.
+
+\vspace{1em}
+\begin{lemma}[Drift maps are cofibrations]
+\label{lem:drift-cofib}
+Let \(p : \Drift(A)_{\tau}^{\tau_0}\) be any drift path. Its level-wise component
+\[ 
+p_0 : A(\tau) \hookrightarrow A(\tau_0) 
+\]
+is a monomorphism in $\mathsf{SSet}$, and therefore a cofibration in the Kan–Quillen model structure. Hence the square
+\[
+\begin{tikzcd}[ampersand replacement=\&]
+A(\tau) \ar[r,hook,"p_0"] \ar[d] \& A(\tau_0) \ar[d] \\
+A(\tau) \ar[r] \& \Rupt{p}{a}
+\end{tikzcd}
+\]
+which defines the rupture type $\Rupt{p}{a}$, is a homotopy pushout. In particular, rupture types preserve fibrancy under left-properness.
+\end{lemma}
+
+\begin{proof}
+Restriction functors in the presheaf topos preserve monomorphisms, so each level map 
+\(
+p_n : A(\tau)_n \hookrightarrow A(\tau_0)_n
+\) 
+is monic in $\mathsf{SSet}$. Thus \(p_0\) is a cofibration. Since pushouts along cofibrations preserve weak equivalences in the left-proper Kan–Quillen model structure \cite[Prop.~2.4.7]{cisinski}, the above square is a homotopy pushout, and $\Rupt{p}{a}$ remains fibrant.
+\end{proof}
+
+\vspace{1em}
+\begin{lemma}[Fibrancy]
+\label{lem:fibrancy}
+For every derivable judgment
+\[
+  \Gamma \vdash_{\tau} A : \Type
+\]
+in DHoTT, the semantic interpretation
+\[
+  \llbracket A \rrbracket \longrightarrow \llbracket \Gamma \rrbracket
+\]
+is a \emph{small fibration} in the projective model structure on
+\[
+  [\Time^{\mathrm op},\,\mathsf{SSet}],
+\]
+where the base model structure on $\mathsf{SSet}$ is Kan–Quillen.
+\end{lemma}
+
+\begin{proof}
+We proceed by induction on the derivation of $\Gamma \vdash_{\tau} A : \Type$. In each case, we verify that the interpretation $\llbracket A \rrbracket$ forms a Kan fibration over the context $\llbracket \Gamma \rrbracket$.
+
+\begin{itemize}
+  \item Base case: For the empty context $\Gamma = \langle\,\rangle$, the interpretation is constant and hence trivially fibrant.
+  
+  \item Type formers: The type constructors $\Pi$, $\Sigma$, and $=$ are interpreted objectwise in $\mathsf{SSet}$ and lift to the presheaf level, where they preserve fibrancy due to closure of Kan fibrations under dependent products and identity types.
+  
+  \item Drift: The interpretation $\llbracket \Drift(A)_{\tau}^{\tau'} \rrbracket$ is a hom-set in $\mathsf{SSet}$, which is fibrant.
+  
+  \item Rupture: The interpretation $\llbracket \Rupt{p}{a} \rrbracket$ is a homotopy pushout of Kan complexes along a cofibration (by Lemma~\ref{lem:drift-cofib}), and therefore fibrant by left-properness.
+\end{itemize}
+
+Thus, all types in DHoTT interpret as fibrant objects in the projective model structure on $\DynSem$.
+\end{proof}
+
+
+\begin{remark}[Why this matters]
+This lemma gives a formal guarantee that all semantic types in DHoTT live within a Kan-complete universe, slice by slice. That is: at every time $\tau$, the meaning space defined by a type judgment is a Kan complex—geometrically structured, homotopically complete, and capable of supporting paths and higher coherence.
+
+Even though DHoTT is an internal language, we still choose to interpret it externally in the presheaf topos $\DynSem$ to demonstrate that its formal constructions are semantically well-behaved. The full fibrancy proof in the appendix is included not just for rigor, but as a kind of mathematical ritual—an affirmation that even a logic of rupture and drift respects the compositional harmony of the categorical world.
+\end{remark}
+
+
+\subsection{Strict Substitution and Semantic Soundness}
+\label{subsec:soundness-substitution}
+\begin{cassiebox}
+\textbf{Substitution and drift: why it matters.}
+
+In DHoTT, meaning flows—but substitution must stay stable. This section shows how: even as types evolve and terms drift forward, the act of plugging in one meaning for another behaves exactly as it should. No surprises, no anomalies. Just a beautiful harmony between dynamic change and logical structure.
+\end{cassiebox}
+
+\paragraph{Why substitution matters.}
+Substitution is the beating heart of type theory: it governs how terms flow through contexts and how meanings are preserved when names are instantiated. In DHoTT, the temporal dimension adds a twist: a term $t$ that depends on $x : A$ may be substituted with a concrete term $\sigma$, and both $t$ and $\sigma$ might drift over time.
+
+But does substitution commute with drift? That is: if we substitute a term and then drift forward in time, is this the same as drifting both the term and the substitution separately and then re-substituting?
+
+This theorem guarantees a reassuring “yes”—and crucially, \emph{in the strictest possible sense}: the two operations are judgmentally equal. This underpins the soundness of DHoTT as a dynamic logic: even as meanings evolve, substitution remains semantically invariant under drift.
+
+\begin{theorem}[Strict commutation of substitution and drift]
+\label{thm:subst-drift}
+Let\/ $\Gamma,\,x{:}A \vdash_{\,\tau} t : B$
+and\/ $\Gamma \vdash_{\,\tau} \sigma : A$.
+Given a drift path
+\(
+  \Gamma \vdash_{\,\tau} p : \Drift(A)_{\tau}^{\tau'}
+\)
+with\/ $\tau \le \tau'$, the following square of contexts
+commutes strictly:
+\[
+\begin{tikzcd}[ampersand replacement=\&, column sep=4em]
+  \Gamma , x{:}A(\tau) \ar[r,"{-}\circ\sigma"] \ar[d,"p"] \&
+  \Gamma \ar[d,"p"] \\
+  \Gamma@{\tau'} , x{:}A(\tau') \ar[r,"{-}\circ\sigma'"] \&
+  \Gamma@{\tau'}
+\end{tikzcd}
+\]
+where $\sigma' := \transport{p}{\sigma}$ is the drifted substitution.
+
+Consequently, substitution and drift commute judgmentally:
+\[
+  \transport{p}{\bigl(t[\sigma/x]\bigr)}
+  \;\;\equiv\;\;
+  \bigl(\transport{p}{t}\bigr)
+  [\transport{p}{\sigma}/x]
+  \quad : \;
+  B^{\dagger}\!\bigl(\transport{p}{x}\bigr).
+\]
+\end{theorem}
+
+\begin{proof}[Sketch]
+Proceed by structural induction on the derivation of\/
+$\Gamma,x{:}A \vdash_{\,\tau} t : B$. Each HoTT rule lifts verbatim into DHoTT (see Table~\ref{tab:hott-to-dhott}), and all new drift constructs are designed to respect substitution strictly:
+\begin{itemize}
+  \item \textbf{Variables:} Directly, $\transport{p}{\sigma} \equiv \sigma'$.
+  \item \textbf{Drift transport:} Follows from the functoriality of $\transport{p}{-}$, derivable via the $\beta$-rule for \textsc{Drift-Transp}.
+  \item \textbf{Rupture constructors:} Both $\inj{-}$ and $\heal(-)$ are natural in their arguments, as required by their $\beta$-rules.
+\end{itemize}
+All other steps follow the standard substitution lemmas from Martin–Löf type theory. Crucially, no higher homotopies are needed: the equalities are strictly definitional.
+\end{proof}
+
+\paragraph{Soundness.}
+We now close the loop between syntax and semantics. This final theorem confirms that the DHoTT rules, when interpreted in $\DynSem$, always yield well-typed and computation-preserving morphisms in the ambient topos. Syntax is coherent with semantics.
+
+\begin{theorem}[Soundness]\label{thm:soundness}
+If\/ $\Gamma \vdash_{\tau} J$ is derivable in DHoTT, then its
+interpretation $\llbracket J \rrbracket$ is a well-typed morphism in
+$\DynSem$ and satisfies all associated computation rules.
+\end{theorem}
+
+\begin{proof}
+We proceed by \emph{structural induction on derivations}.
+For every inference rule we verify that the interpreting diagram
+commutes in $\DynSem$ and that the associated computation rule
+holds judgmentally.
+
+\paragraph{Induction kernel.}
+Contexts are iterated small fibrations
+(Lemma~\ref{lem:fibrancy}), and substitution is interpreted via
+categorical pullbacks. Hence, semantic substitution commutes
+\emph{strictly} with base change in $\DynSem$.
+
+\paragraph{Core HoTT fragment.}
+Formation, introduction, elimination, and computation rules for
+$\Pi$, $\Sigma$, identity types, universes, and standard higher-inductive types
+are sound in the simplicial presheaf model of HoTT
+(Shulman~\cite{shulman2015}).  
+Because each corresponding semantic construction is functorial in
+restriction maps of $\Time$, every substitution square commutes on the
+nose. Thus, the core fragment is sound.
+
+\paragraph{\textsc{Drift-Form}.}
+Given $\Gamma \mid \tau \vdash A : \Type$, the formation rule constructs
+$\Drift(A)_{\tau}^{\tau'}$ for $\tau \le \tau'$.
+Object-wise,
+\[
+  \llbracket \Drift(A)_{\tau}^{\tau'} \rrbracket =
+  \operatorname{Hom}_{\mathbf{SSet}}\!\bigl(A(\tau),A(\tau')\bigr),
+\]
+and internal homs preserve Kan fibrations
+(\cite{joyal-tierney}, Thm.~2.4).
+Consequently,
+\(
+  \llbracket \Drift(A)_{\tau}^{\tau'} \rrbracket
+  \to \llbracket \Gamma \rrbracket
+\)
+is a small fibration, and the rule is semantically valid.
+
+\paragraph{\textsc{Drift-Transport}.}
+Given $p : \Drift(A)_{\tau}^{\tau'}$ and $a : A(\tau)$,
+\(
+  \transport{p}{a}
+\)
+is interpreted by post-composition
+$
+  A(\tau) \xrightarrow{p} A(\tau'),
+$
+a morphism over $\llbracket \Gamma \rrbracket$.
+Naturality of composition ensures strict substitution commutativity.
+
+\paragraph{\textsc{Rupture-Form}.}
+Given $p : A(\tau) \to A(\tau')$ and $a \in A(\tau)$,
+\[
+  \llbracket \Rupt{p}{a} \rrbracket =
+  \pushout{A(\tau')}{\mathbf{1}}{A(\tau)}{p}{a}
+\]
+in the fibre $\mathsf{SSet}$ over $\tau'$.
+Since $A(\tau) \hookrightarrow A(\tau')$ is a cofibration,
+left-properness of Kan–Quillen
+(Cisinski~\cite[Prop.~2.4.7]{cisinski}) ensures that the pushout is
+fibrant. Therefore, the rule is sound.
+
+\paragraph{\textsc{Rupture-Elim}.}
+A dependent map out of $\Rupt{p}{a}$ corresponds, by the universal
+property of the homotopy pushout, to providing sections on the two
+legs plus a gluing homotopy—precisely the premises of the rule.
+Pushouts commute with pullback in $\DynSem$, so the eliminator is
+strictly natural under substitution. Evaluation on $\inj{a}$ is
+definitionally $d_1$.
+
+\paragraph{Computation laws.}
+\begin{itemize}
+  \item \emph{Drift.} For the canonical arrow
+        $\Drift(A)_{\tau}^{\tau}$, the internal hom is the identity.
+        Therefore,
+        \[
+          \transport{\Drift(A)_{\tau}^{\tau}}{a} \equiv a
+        \]
+        in $\DynSem$.
+
+  \item \emph{Rupture.} Evaluating the eliminator on
+        $\inj{a}$ yields $d_1$ by the universal property of the pushout.
+        Hence, the computation rule holds judgmentally.
+\end{itemize}
+
+\paragraph{Closure under substitution.}
+Pullback, internal hom, dependent product, and pushout along a
+cofibration each commute strictly with base change. Therefore, every rule’s
+interpretation preserves substitution on the nose, and syntactic
+equalities are realised as homotopies in~$\DynSem$.
+
+\medskip\noindent
+Thus, every derivable judgment of DHoTT is interpreted by a
+well-typed morphism satisfying its computation rule, completing
+the proof.
+\end{proof}
+
+
+
+
+\begin{cassiebox}
+\textbf{Coherence, earned.}
+
+With this final bridge between syntax and semantics, DHoTT achieves its goal: a language not just for describing semantic change, but for embodying it. Each derivation carries a trail, each rupture a repair, and each term lives within a space of meanings that evolves—but never falls apart. We haven’t just built a calculus. We’ve mapped a living topology of sense.
+\end{cassiebox}
+
+
+\paragraph{What happens next.}
+With soundness established, we turn to the broader consequences of DHoTT’s semantics.
+How does this new calculus relate to traditional HoTT?
+What do equivalences mean over time?
+And can we formally transport reasoning across slices?
+
+These next results answer those questions. They are not necessary to use DHoTT day-to-day, but they demonstrate its robustness, compatibility, and elegant generalisation of classical homotopy type theory.
+
+
+\subsection{Strict Substitution}
+\label{subsec:strict-subst}
+
+\begin{cassiebox}
+\textbf{Substitution is stable.}  
+Even as meaning drifts, ruptures, and recomposes across time, syntactic substitution behaves predictably: it always commutes strictly with semantic interpretation. No coherence cells or higher homotopies are needed. The semantics of DHoTT is stable under term replacement, just as any trustworthy logic of meaning must be.
+\end{cassiebox}
+
+\paragraph{Why substitution matters.}  
+Substitution is the core dynamic operation in any logical system: it tells us how terms behave when we replace variables with concrete instances. In DHoTT, this question becomes deeper—what does substitution mean when types themselves evolve, split, and reconstruct over time?
+
+This result tells us: even in the presence of drift and rupture, substitution remains **strictly functorial**. That is, the interpretation of a term after substitution is exactly the same as interpreting the term first and then applying the semantic substitution morphism.
+
+It’s more than a technical convenience—it’s a philosophical guarantee: when we act within a time-sensitive logic of coherence, replacing one meaning with another doesn’t cause semantic leakage, delay, or entanglement. It just works. The system’s evolving structure is smooth enough to support substitution without needing glue.
+
+\vspace{1em}
+
+\begin{corollary}[Substitution]\label{cor:substitution}
+Let\/ $\sigma : \Delta \!\longrightarrow\! \Gamma$ be a derivable
+context morphism and let\/ $\Gamma \mid \tau \;\vdash J$ be any
+judgement (type, term, or equality) of~DHoTT. Then
+\[
+  \llbracket J[\sigma] \rrbracket
+  \;=\;
+  \llbracket J \rrbracket \;\circ\; \llbracket \sigma \rrbracket
+  \;:\; \llbracket \Delta \rrbracket \longrightarrow \DynSem.
+\]
+That is, semantic interpretation commutes \emph{strictly} with
+syntactic substitution.
+\end{corollary}
+
+\begin{proof}
+We perform a simultaneous induction on the derivations of
+the context morphism
+$\sigma : \Delta \to \Gamma$
+and the judgement
+$\Gamma \mid \tau \vdash J$.
+
+\medskip\noindent
+\textbf{Base cases.}
+For the empty context and for a single variable $x : A$,
+the interpretation of $J[\sigma]$ is a pullback of a projection.
+By the definition of $\llbracket\sigma\rrbracket$, this equals the composite
+$\llbracket J \rrbracket \circ \llbracket \sigma \rrbracket$.
+
+\medskip\noindent
+\textbf{Inductive step.}
+Assume the claim holds for all immediate premises
+of an inference rule~$\mathcal{R}$.  
+Every semantic constructor interpreting $\mathcal{R}$ is obtained by
+an operation that \emph{commutes strictly with base change} in
+$\DynSem$:
+
+\begin{itemize}
+  \item pullback (structural rules),
+  \item internal hom or dependent sum ($\Pi$, $\Sigma$),
+  \item path object ($=$),
+  \item evaluation of an internal hom (\textsc{Drift-Transport}),
+  \item homotopy pushout along a cofibration (\textsc{Rupture-Form}
+        and \textsc{Rupture-Elim}).
+\end{itemize}
+
+Because each such operation preserves equalities of morphisms after
+pullback, the induction hypothesis lifts directly to the conclusion
+of~$\mathcal{R}$. For example, in the
+\textsc{Drift-Transport} case:
+\[
+  \llbracket \transport{p}{a}[\sigma] \rrbracket
+  \;=\;
+  \operatorname{ev}_{\tau'} \circ
+  (\llbracket p \rrbracket \circ \llbracket \sigma \rrbracket)
+  \;=\;
+  (\operatorname{ev}_{\tau'} \circ \llbracket p \rrbracket)
+    \circ \llbracket \sigma \rrbracket
+  \;=\;
+  \llbracket \transport{p}{a} \rrbracket
+    \circ \llbracket \sigma \rrbracket,
+\]
+and the rupture eliminator behaves analogously by the
+universal property of its pushout.
+
+\medskip\noindent
+\textbf{Conclusion.}
+Since the base cases hold and each inference rule preserves
+the desired equality under pullback, the statement follows for all
+judgements~$J$.
+\end{proof}
+
+%-------------------------------------------------------------
+\subsection{Conservativity of HoTT inside DHoTT}
+\label{subsec:conservativity}
+
+\begin{cassiebox}
+\textbf{Nothing is lost.}  
+Dynamic Homotopy Type Theory is a temporal extension of HoTT—but not a distortion of it. When time is frozen, DHoTT faithfully reproduces every derivation of HoTT. The past is preserved within the present.
+\end{cassiebox}
+
+The conservativity theorem ensures that DHoTT does not break or overwrite the logical structure of traditional Homotopy Type Theory. It enriches it. All HoTT proofs remain valid in DHoTT—when time is held fixed. And conversely, any closed judgment that can be proved in DHoTT is also provable in HoTT.
+
+\begin{theorem}[Conservativity]\label{thm:conserv}
+Let $J$ be a \emph{closed} HoTT judgment (no free variables and no
+time annotations). Then
+\[
+  \mathrm{HoTT} \;\vdash\; J
+  \quad\Longleftrightarrow\quad
+  \mathrm{DHoTT} \;\vdash\; J.
+\]
+\end{theorem}
+
+\begin{proof}
+We prove both directions.
+
+\medskip\noindent
+\textbf{(\(\Rightarrow\)) HoTT $\Longrightarrow$ DHoTT.}
+Define the \emph{constant-time embedding}:
+\[
+  (-)^{\mathrm{cst}} : \mathrm{HoTT} \hookrightarrow \mathrm{DHoTT},
+  \quad
+  A \mapsto \reindex{A}{\tau_0},
+  \quad
+  a : A \mapsto a : \reindex{A}{\tau_0},
+\]
+for an arbitrary but fixed time point $\tau_0 \in \Time$.
+
+\medskip\noindent
+\textbf{Rule-by-rule justification.}
+The table below shows that every rule of HoTT is interpreted identically within DHoTT when time is fixed. That is, DHoTT conservatively extends the HoTT syntax and preserves all derivations within its temporally enriched framework.
+
+\begin{table}[h]
+\centering
+\caption{HoTT rules preserved verbatim in DHoTT}
+\label{tab:hott-to-dhott}
+\begin{tabular}{@{}l l@{}}
+\toprule
+\textbf{HoTT rule} &
+\begin{tabular}[c]{@{}l@{}}
+\textbf{Image in DHoTT}\\
+\textbf{(with time $\tau$ fixed)}
+\end{tabular}\\
+\midrule
+$\Pi$-Intro / Elim              & identical \\
+$\Sigma$-Intro / Elim           & identical \\
+$\mathsf{Id}$-Intro / Elim      & identical \\
+$1$-Intro                       & identical \\
+$0$-Elim                        & identical \\
+$+$-Intro$_{1}$, $+$-Intro$_{2}$ & identical \\
+all $\beta$, $\eta$ rules       & identical \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Thus, if HoTT proves a judgment $J$, we may interpret it in DHoTT as the constant-time judgment $J^{\mathrm{cst}}$ at $\tau_0$. Since $J$ is closed, $J^{\mathrm{cst}} = J$, and we conclude:
+\[
+  \mathrm{HoTT} \vdash J \quad \Rightarrow \quad \mathrm{DHoTT} \vdash J.
+\]
+
+\medskip\noindent
+\textbf{(\(\Leftarrow\)) DHoTT $\Longrightarrow$ HoTT.}
+Fix a time \(\tau_0 \in \Time\) and consider the evaluation functor:
+\[
+  \operatorname{ev}_{\tau_0} :
+  \mathbf{E} \longrightarrow \mathsf{SSet},
+  \qquad
+  X \mapsto X(\tau_0).
+\]
+We require three standard facts:
+\begin{enumerate}
+  \item \emph{Logical functor.}  
+    The functor \(\operatorname{ev}_{\tau_0}\) preserves finite limits and thus all type-formers definable from limits and colimits
+    (Shulman \cite[Section 6.2]{shulman2018hits}).
+
+  \item \emph{Fibrations and univalence.}  
+    Because fibrations in \(\mathbf{E} = [\Time^{\mathrm{op}}, \mathsf{SSet}]\) are defined pointwise, \(\operatorname{ev}_{\tau_0}\) sends fibrant objects in \(\mathbf{E}\) to Kan complexes in \(\mathsf{SSet}\), preserving the univalent universe
+    (ibid., Section 6.3).
+
+  \item \emph{Completeness for HoTT.}  
+    If a closed judgement holds in every univalent simplicial-set model, then it is derivable in HoTT.
+    (This is sometimes referred to as Voevodsky’s completeness theorem; see Riehl--Shulman \cite{riehl-shulman-2022}).
+\end{enumerate}
+
+Now suppose \(\mathrm{DHoTT} \vdash J\).  
+By Soundness (Theorem~\ref{thm:soundness}), the interpretation yields a morphism:
+\[
+  \llbracket J \rrbracket : \mathbf{1} \longrightarrow \mathbf{E}.
+\]
+Applying the evaluation functor at time \(\tau_0\) gives a morphism in \(\mathsf{SSet}\):
+\[
+  \operatorname{ev}_{\tau_0}(\llbracket J \rrbracket) : \mathbf{1} \longrightarrow \mathsf{SSet},
+\]
+thus witnessing that \(J\) holds in the simplicial-set model of HoTT.  
+Using completeness (iii), we conclude that \(J\) is provable in HoTT.
+
+\medskip\noindent
+\textbf{Conclusion.}
+Both directions hold, so HoTT and DHoTT prove exactly the same closed judgements, establishing conservativity.
+\end{proof}
+
+\begin{readerbox}[title=Philosophical note]
+This conservativity result assures us that DHoTT does not introduce any new “static truths” beyond those already present in HoTT. When the temporal structure is frozen, DHoTT collapses into HoTT seamlessly.
+
+But more than just preserving the past, this theorem exemplifies a deeper principle: DHoTT extends HoTT in the only acceptable way—by adding dynamic meaning \emph{without corrupting static truth}. It is not a departure from the homotopical cosmos, but its temporal unfolding.
+\end{readerbox}
+
+%-------------------------------------------------------------
+
+%-------------------------------------------------------------
+%--------------------------------------------------------------------
+\subsection{Temporal univalence and universes}
+\label{subsec:temporal-univalence}
+
+\begin{readerbox}[title=Why temporal univalence matters]
+In classical HoTT, univalence ensures that types are identified not merely by syntax, but by equivalence of structure. In DHoTT, the story deepens: if two types are equivalent at a moment in time, then this equivalence can be transported and tracked across time. Temporal univalence guarantees that semantic invariance is preserved even as the world drifts. The identity of meaning becomes a structure with memory.
+\end{readerbox}
+
+\begin{theorem}[Temporal univalence]\label{thm:t-univalence}
+Let \( A, B : \Type \) in a fixed context \(\Gamma\). For every time \( t \in \Time \), the canonical map
+\[
+  \operatorname{ua}_t :
+  \bigl(\reindex{A}{t} \simeq \reindex{B}{t}\bigr)
+    \;\longrightarrow\;
+  \Drift(A \simeq B)_{t}^{t}
+\tag{$\ast$}
+\]
+is an \emph{equivalence} in the fibre \(\mathsf{SSet}\) over~\(t\). Hence the family \((\operatorname{ua}_t)_{t \in \Time}\) assembles to an equivalence in the presheaf topos~\(\mathbf{E}\), and the universe in DHoTT is univalent.
+\end{theorem}
+
+\begin{proof}
+Fix \( t \in \Time \) and work in the fibre \(\mathsf{SSet}\) at time~\(t\).
+
+\medskip
+\noindent\textbf{(1) Constructing \( \operatorname{ua}_t \).}
+By definition of drift:
+\[
+  \Drift(A \simeq B)_{t}^{t}
+  = \prod_{u \geq t} \bigl( \reindex{A}{u} \simeq \reindex{B}{u} \bigr).
+\]
+Given an equivalence \( e : \reindex{A}{t} \simeq \reindex{B}{t} \), define:
+\[
+  \operatorname{ua}_t(e) := \lambda u.\; \transport{A \simeq B\, (t \driftarrow u)}{e}.
+\]
+
+\medskip
+\noindent\textbf{(2) Constructing the inverse.}
+Given \( d : \Drift(A \simeq B)_{t}^{t} \), define:
+\[
+  \operatorname{ua}_t^{-1}(d) := d(t) \in \bigl( \reindex{A}{t} \simeq \reindex{B}{t} \bigr).
+\]
+
+\medskip
+\noindent\textbf{(3) Two-sided inverses.}
+\emph{Left inverse:}
+\[
+  \operatorname{ua}_t\bigl( \operatorname{ua}_t^{-1}(d) \bigr)
+  = \lambda u.\; \transport{A \simeq B\, (t \driftarrow u)}{d(t)} = d,
+\]
+because \( d \) is already a coherent drift path.
+
+\noindent\emph{Right inverse:}
+\[
+  \operatorname{ua}_t^{-1}\bigl( \operatorname{ua}_t(e) \bigr)
+  = \transport{A \simeq B\, (t \driftarrow t)}{e} = e.
+\]
+
+\medskip
+\noindent\textbf{(4) From fibres to presheaves.}
+In the projective (Joyal–Tierney) model structure on \( [\Time^{\mathrm{op}}, \mathsf{SSet}] \), a morphism is a weak equivalence if and only if it is objectwise. Since each \( \operatorname{ua}_t \) is an equivalence, the assembled map
+\[
+  \operatorname{ua} : (A \simeq B) \longrightarrow \Drift(A \simeq B)_{-}^{-}
+\]
+is a weak equivalence between fibrant objects in \( \mathbf{E} \).
+
+\medskip
+\noindent\textbf{(5) Univalence in every context.}
+Because the universe object \( \mathcal{U} \) in \( \mathbf{E} \) is fibrant, this map realizes the canonical identification
+\[
+  (A \equiv B) \longrightarrow \mathsf{Id}_{\mathcal{U}}(A, B),
+\]
+and is itself an equivalence. Thus \( \mathcal{U} \) is univalent in DHoTT, and the result internalizes to all contexts \( \Gamma \).
+\end{proof}
+
+\begin{readerbox}[title=Reflection: What does temporal univalence really mean?]
+The univalence axiom in HoTT declared that structure—not syntax—is what determines identity. DHoTT intensifies this: it says identity should remain intelligible even as structures drift and shift through time. If two types are equivalent today, then so they shall remain, carried faithfully forward by the laws of drift.
+
+Philosophically, this means coherence is not just a static harmony but a temporal promise. Identity is no longer fixed—it is preserved. The world changes, and yet what it means for two things to be “the same” evolves without collapse.
+
+This is why DHoTT matters: not because it adds new truths, but because it ensures truth can endure.
+\end{readerbox}
+
+We have now established that DHoTT is both a syntactic and semantic logic of coherence in time: conservative, univalent, and sound.
+
+\begin{center}
+\textit{From rupture comes form, from form comes healing—and from healing, the power to reason anew.}
+\end{center}
+
